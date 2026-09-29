@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-104 構築事例 | サンライズ空調メンテナンスの基幹システムAzure移行</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    --code-bg: #1c1f2b; --code-ink: #dbe1f0; --code-accent: #9db4ff;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --step-num-bg: #2a4fc2;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#1c2c50;
+      --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --step-num-bg:#7d9bff;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#1c2c50;
+    --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --step-num-bg:#7d9bff;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; }
+  a { color: var(--accent); }
+  .page { max-width: 920px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; display:flex; gap:14px; flex-wrap:wrap; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(23px,3.4vw,30px); line-height:1.3; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+
+  h2 { font-size: 20px; margin: 0 0 6px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  .sec-desc { color: var(--ink-faint); font-size:13px; margin: 0 0 18px; }
+  section.block { margin-bottom: 46px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .profile-card {
+    background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px;
+    box-shadow: var(--shadow); margin-bottom: 40px;
+  }
+  .profile-card .p-title { font-weight:700; font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .profile-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px 20px; }
+  .profile-item { font-size:13px; }
+  .profile-item .k { color: var(--ink-faint); display:block; margin-bottom:2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  .profile-item .v { color: var(--ink); font-weight:600; }
+
+  table.map-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  table.map-table th { background: var(--surface-2); text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:10px 14px; border-bottom:1px solid var(--line); }
+  table.map-table td { padding: 11px 14px; font-size:13px; border-bottom:1px solid var(--line-soft); vertical-align:top; color: var(--ink-soft); }
+  table.map-table tr:last-child td { border-bottom:none; }
+  table.map-table td.skill { color: var(--ink); font-weight:600; width:30%; }
+
+  .phase { margin-bottom: 34px; }
+  .phase-head { display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .phase-num {
+    width:30px; height:30px; border-radius:50%; background: var(--step-num-bg); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .phase-title { font-size:16px; font-weight:700; }
+  .phase-sub { font-size:12.5px; color:var(--ink-faint); margin-left:42px; margin-top:-10px; margin-bottom:14px; }
+
+  .step {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .step .step-title { font-weight:700; font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between; gap:10px;flex-wrap:wrap; }
+  .step .step-title .skill-tag {
+    font-size:10.5px; font-weight:700; color: var(--accent); background: var(--accent-soft);
+    padding:2px 9px; border-radius:100px; white-space:nowrap;
+  }
+  .step ol, .step ul { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+  .step li { margin-bottom: 5px; }
+  .step p.note { font-size:12.5px; color: var(--ink-faint); margin: 8px 0 0; }
+
+  pre.code-block {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 12.5px; line-height:1.6; margin: 10px 0 0;
+    font-family:"Cascadia Code","Consolas",ui-monospace,monospace;
+  }
+  pre.code-block .cmt { color: #8992ab; }
+  .code-label {
+    font-size: 10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--code-accent);
+    font-weight:700; margin: 10px 0 -4px; display:block;
+  }
+
+  .arch-diagram {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding: 20px;
+    box-shadow: var(--shadow); margin: 16px 0; display:flex; flex-direction:column; gap:10px;
+  }
+  .arch-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .arch-box {
+    flex:1; min-width:130px; background: var(--surface-2); border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; text-align:center; font-size:12px; color:var(--ink-soft);
+  }
+  .arch-box.hub { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight:700; }
+  .arch-arrow { text-align:center; color: var(--ink-faint); font-size:12px; }
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 18px 0 0;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+  .callout.ok { border-left-color: var(--ok-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb">
+    <a href="./index.html">← 学習ガイド一覧</a>
+    <a href="./04-az-104.html">AZ-104 学習ガイド(出題範囲版)</a>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">構築事例で学ぶ AZ-104</span>
+      <span class="eyebrow">基幹システム Azure移行</span>
+    </div>
+    <h1>サンライズ空調メンテナンス社「工事管理システム」Azureインフラ構築</h1>
+    <p class="lede">
+      老朽化したオンプレミス基幹システム(工事案件管理・部材発注)をAzureへ移行するプロジェクトを題材に、AZ-104の
+      5つのスキルドメインを、実際のAzure CLI・Bicepコマンドを用いた構築手順として解説する。
+    </p>
+  </header>
+
+  <nav class="toc">
+    <a href="#profile">移行プロジェクト概要</a>
+    <a href="#mapping">出題範囲との対応</a>
+    <a href="#arch">全体アーキテクチャ</a>
+    <a href="#phase1">Phase1: ID・ガバナンス</a>
+    <a href="#phase2">Phase2: ストレージ</a>
+    <a href="#phase3">Phase3: コンピュート</a>
+    <a href="#phase4">Phase4: 仮想ネットワーク</a>
+    <a href="#phase5">Phase5: 監視・バックアップ</a>
+    <a href="#retro">振り返り</a>
+  </nav>
+
+  <div class="profile-card" id="profile">
+    <div class="p-title">☁️ 移行プロジェクト概要</div>
+    <div class="profile-grid">
+      <div class="profile-item"><span class="k">対象システム</span><span class="v">工事案件管理・部材発注基幹システム</span></div>
+      <div class="profile-item"><span class="k">移行元</span><span class="v">本社データセンターの物理サーバー3台</span></div>
+      <div class="profile-item"><span class="k">担当ロール</span><span class="v">Azure管理者(AZ-104受験予定)</span></div>
+      <div class="profile-item"><span class="k">サブスクリプション構成</span><span class="v">本番用・検証用の2サブスクリプション</span></div>
+      <div class="profile-item"><span class="k">リソースグループ命名規則</span><span class="v">rg-koji-{env}-japaneast</span></div>
+    </div>
+  </div>
+
+  <section class="block" id="mapping">
+    <h2>出題範囲との対応</h2>
+    <table class="map-table">
+      <tr><th>AZ-104スキルドメイン</th><th>本事例での実装内容</th></tr>
+      <tr><td class="skill">1. ID・ガバナンス管理</td><td>Phase1: Entra IDグループ設計、RBAC、Azure Policy、コスト管理</td></tr>
+      <tr><td class="skill">2. ストレージの実装</td><td>Phase2: 部材図面用ストレージアカウント、Blob階層、SASトークン</td></tr>
+      <tr><td class="skill">3. コンピュートの展開</td><td>Phase3: Bicepによる自動デプロイ、VM構築、App Service移行</td></tr>
+      <tr><td class="skill">4. 仮想ネットワーキング</td><td>Phase4: VNet設計、NSG、ロードバランサー</td></tr>
+      <tr><td class="skill">5. 監視と保守</td><td>Phase5: Azure Monitor、Azure Backup、Site Recovery</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="arch">
+    <h2>全体アーキテクチャ</h2>
+    <div class="arch-diagram">
+      <div class="arch-row">
+        <div class="arch-box hub">リソースグループ: rg-koji-prod-japaneast</div>
+      </div>
+      <div class="arch-arrow">↓</div>
+      <div class="arch-row">
+        <div class="arch-box">VNet: vnet-koji-prod<br>(10.10.0.0/16)</div>
+        <div class="arch-box">App Service<br>(工事管理Web)</div>
+        <div class="arch-box">VM Scale Set<br>(バッチ処理)</div>
+        <div class="arch-box">Storage Account<br>(図面・添付ファイル)</div>
+      </div>
+      <div class="arch-arrow">↓ 監視・保護</div>
+      <div class="arch-row">
+        <div class="arch-box">Azure Monitor + Log Analytics</div>
+        <div class="arch-box">Recovery Services vault(バックアップ)</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="phase1">
+    <div class="phase-head"><span class="phase-num">1</span><span class="phase-title">ID・ガバナンス基盤の構築</span></div>
+    <p class="phase-sub">移行プロジェクトの土台。リソースグループ・RBAC・ポリシー・コスト管理を最初に整備する。</p>
+
+    <div class="step">
+      <div class="step-title">1-1. リソースグループとタグ戦略 <span class="skill-tag">1c</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block"><span class="cmt"># 本番・検証それぞれのリソースグループを作成</span>
+az group create --name rg-koji-prod-japaneast --location japaneast \
+  --tags department=情報システム部 project=工事管理システム移行 env=prod
+
+az group create --name rg-koji-test-japaneast --location japaneast \
+  --tags department=情報システム部 project=工事管理システム移行 env=test</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-2. RBACによるロールベースアクセス制御 <span class="skill-tag">1b</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block"><span class="cmt"># 情シス運用チームに「共同作成者」ロールを本番RGスコープで付与</span>
+az role assignment create \
+  --assignee "infra-team@sunrise-hvac.example.com" \
+  --role "Contributor" \
+  --scope "/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-koji-prod-japaneast"
+
+<span class="cmt"># 開発ベンダーには検証環境のみ「共同作成者」を付与(本番アクセス不可)</span>
+az role assignment create \
+  --assignee "vendor-dev@partner.example.com" \
+  --role "Contributor" \
+  --scope "/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-koji-test-japaneast"</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-3. Azure Policyによるガバナンス強制 <span class="skill-tag">1c</span></div>
+      <ol>
+        <li>「japaneast以外へのリソース作成を拒否」ポリシーを適用し、データ所在地を国内に限定</li>
+        <li>「タグ必須(department, project, env)」ポリシーで、コスト按分の追跡漏れを防止</li>
+      </ol>
+      <span class="code-label">Azure CLI(組み込みポリシーの割り当て)</span>
+      <pre class="code-block">az policy assignment create \
+  --name "allowed-locations-japaneast" \
+  --display-name "許可リージョンをjapaneastに限定" \
+  --policy "e56962a6-4747-49cd-b67b-bf8b01975c4c" \
+  --params '{ "listOfAllowedLocations": { "value": ["japaneast"] } }' \
+  --scope "/subscriptions/&lt;sub-id&gt;"</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-4. コスト管理: 予算アラートの設定 <span class="skill-tag">1c</span></div>
+      <ol>
+        <li>プロジェクト予算(月額80万円)の80%到達時に情シス部長へメール通知するアラートをAzure Cost Managementで設定</li>
+        <li>Azure Advisorの「コスト」タブを月次でレビューし、未使用リソースの削除・サイズ適正化を実施</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase2">
+    <div class="phase-head"><span class="phase-num">2</span><span class="phase-title">ストレージの実装 — 図面・添付ファイル保管</span></div>
+    <p class="phase-sub">工事案件に紐づく設備図面・写真データの保管基盤を構築する。</p>
+
+    <div class="step">
+      <div class="step-title">2-1. ストレージアカウントの作成と冗長性設定 <span class="skill-tag">2b</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block">az storage account create \
+  --name stkojiprodjpe01 \
+  --resource-group rg-koji-prod-japaneast \
+  --location japaneast \
+  --sku Standard_ZRS \
+  --kind StorageV2 \
+  --min-tls-version TLS1_2 \
+  --allow-blob-public-access false</pre>
+      <p class="note">ゾーン冗長ストレージ(ZRS)を採用し、単一データセンター障害でも図面データが失われないようにした。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-2. Blobコンテナーとライフサイクル管理 <span class="skill-tag">2c</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block"><span class="cmt"># 図面用コンテナー作成</span>
+az storage container create \
+  --account-name stkojiprodjpe01 \
+  --name drawings --public-access off
+
+<span class="cmt"># 90日アクセスがない図面をCoolティアへ自動移行するライフサイクルポリシー</span>
+az storage account management-policy create \
+  --account-name stkojiprodjpe01 \
+  --resource-group rg-koji-prod-japaneast \
+  --policy '{
+    "rules": [{
+      "name": "archiveOldDrawings",
+      "type": "Lifecycle",
+      "definition": {
+        "actions": { "baseBlob": { "tierToCool": { "daysAfterModificationGreaterThan": 90 } } },
+        "filters": { "blobTypes": ["blockBlob"], "prefixMatch": ["drawings/"] }
+      }
+    }]
+  }'</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-3. SASトークンによる工事業者への一時アクセス許可 <span class="skill-tag">2a</span></div>
+      <ol>
+        <li>外部の協力業者が特定案件の図面のみを閲覧できるよう、有効期限24時間・読み取り専用のSASトークンを発行する運用を設計</li>
+        <li>ストレージファイアウォールで、社内VNetとVPN経由の拠点IPレンジのみを許可リストに追加</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase3">
+    <div class="phase-head"><span class="phase-num">3</span><span class="phase-title">コンピュートリソースの展開</span></div>
+    <p class="phase-sub">Bicepテンプレートによる再現可能なデプロイと、Web層・バッチ層の構築。</p>
+
+    <div class="step">
+      <div class="step-title">3-1. Bicepテンプレートによる自動デプロイ <span class="skill-tag">3a</span></div>
+      <span class="code-label">main.bicep(App Service抜粋)</span>
+      <pre class="code-block">param location string = 'japaneast'
+param appServicePlanName string = 'asp-koji-prod'
+param webAppName string = 'app-koji-prod'
+
+resource appServicePlan 'Microsoft.Web/serverfarms@2023-01-01' = {
+  name: appServicePlanName
+  location: location
+  sku: { name: 'P1v3', tier: 'PremiumV3' }
+}
+
+resource webApp 'Microsoft.Web/sites@2023-01-01' = {
+  name: webAppName
+  location: location
+  properties: {
+    serverFarmId: appServicePlan.id
+    httpsOnly: true
+  }
+}</pre>
+      <span class="code-label">デプロイコマンド</span>
+      <pre class="code-block">az deployment group create \
+  --resource-group rg-koji-prod-japaneast \
+  --template-file main.bicep</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-2. App Serviceでの工事管理Webアプリ移行 <span class="skill-tag">3d</span></div>
+      <ol>
+        <li>デプロイスロット(staging/production)を構成し、リリース時のダウンタイムをゼロにする運用を設計</li>
+        <li>カスタムドメイン(koji.sunrise-hvac.example.com)とTLS証明書をApp Serviceに紐づけ</li>
+        <li>ステージング環境で動作確認後、スロットスワップで本番反映する手順を情シス運用マニュアルに記載</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-3. VM Scale Setによる夜間バッチ処理基盤 <span class="skill-tag">3b</span></div>
+      <ol>
+        <li>月末の請求データ集計バッチ用に、可用性ゾーンを跨いだVM Scale Setを構成</li>
+        <li>バッチ処理が集中する月末のみ最大4インスタンスへオートスケールし、平常時は1インスタンスに縮退してコストを抑制</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase4">
+    <div class="phase-head"><span class="phase-num">4</span><span class="phase-title">仮想ネットワーキングの実装</span></div>
+    <p class="phase-sub">本社と50拠点をつなぐネットワークの土台となるVNetとセキュリティ境界を構築する(詳細な接続設計はAZ-700事例で拡張)。</p>
+
+    <div class="step">
+      <div class="step-title">4-1. VNetとサブネット設計 <span class="skill-tag">4a</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block">az network vnet create \
+  --resource-group rg-koji-prod-japaneast \
+  --name vnet-koji-prod \
+  --address-prefix 10.10.0.0/16 \
+  --subnet-name snet-web --subnet-prefix 10.10.1.0/24
+
+az network vnet subnet create \
+  --resource-group rg-koji-prod-japaneast \
+  --vnet-name vnet-koji-prod \
+  --name snet-data --address-prefix 10.10.2.0/24</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">4-2. NSGによるサブネット間トラフィック制御 <span class="skill-tag">4b</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block"><span class="cmt"># データ層サブネットはWeb層サブネットからのみHTTPS通信を許可</span>
+az network nsg create --resource-group rg-koji-prod-japaneast --name nsg-data
+
+az network nsg rule create \
+  --resource-group rg-koji-prod-japaneast --nsg-name nsg-data \
+  --name AllowWebToData --priority 100 \
+  --source-address-prefixes 10.10.1.0/24 --destination-port-ranges 443 \
+  --access Allow --protocol Tcp --direction Inbound</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">4-3. 内部ロードバランサーの構成 <span class="skill-tag">4c</span></div>
+      <ol>
+        <li>バッチ処理VM Scale Set向けに内部ロードバランサーを構成し、複数拠点からのバッチジョブ投入を分散処理</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase5">
+    <div class="phase-head"><span class="phase-num">5</span><span class="phase-title">監視とバックアップの構成</span></div>
+    <p class="phase-sub">移行後の安定運用のための可観測性と災害対策。</p>
+
+    <div class="step">
+      <div class="step-title">5-1. Azure Monitorによる稼働監視 <span class="skill-tag">5a</span></div>
+      <ol>
+        <li>App Service・VM Scale SetをLog Analyticsワークスペースに接続し、統合ログクエリを可能にする</li>
+        <li>応答時間が3秒を超えた場合にアクショングループ(Teams通知)を発火するアラートルールを設定</li>
+      </ol>
+      <span class="code-label">Kusto Query Language(KQL)によるエラー率監視クエリ例</span>
+      <pre class="code-block">AppRequests
+| where TimeGenerated > ago(1h)
+| summarize ErrorRate = countif(Success == false) * 100.0 / count() by bin(TimeGenerated, 5m)
+| where ErrorRate > 5</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">5-2. Azure Backupによるデータ保護 <span class="skill-tag">5b</span></div>
+      <span class="code-label">Azure CLI</span>
+      <pre class="code-block">az backup vault create \
+  --resource-group rg-koji-prod-japaneast \
+  --name rsv-koji-prod --location japaneast
+
+<span class="cmt"># 日次バックアップポリシーで、工事管理DBサーバー(VM)を保護対象に登録</span>
+az backup protection enable-for-vm \
+  --resource-group rg-koji-prod-japaneast \
+  --vault-name rsv-koji-prod \
+  --vm vm-koji-db-prod \
+  --policy-name DefaultPolicy</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">5-3. Azure Site Recoveryによる災害対策 <span class="skill-tag">5b</span></div>
+      <ol>
+        <li>本番VMを西日本リージョン(japanwest)へレプリケーションし、RTO4時間・RPO15分を目標にDR構成を実施</li>
+        <li>年1回のフェイルオーバー訓練を情シス部の年間計画に組み込み</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="retro">
+    <h2>振り返り: この構築事例から学べること</h2>
+    <div class="callout ok">
+      <b>AZ-104の5ドメインは独立ではなく「積み上げ」の関係にある。</b>
+      本事例が示す通り、ID・ガバナンス(Phase1)を土台にしないとストレージ・コンピュート・ネットワークの各リソースへの
+      アクセス制御が破綻し、監視・バックアップ(Phase5)は他の全フェーズが安定稼働して初めて意味を持つ。
+      試験対策では個別ドメインを暗記するだけでなく、「なぜこの順序で構築するのか」という実務上の依存関係を意識すると、
+      複合的なシナリオ問題への対応力が上がる。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページの企業・移行プロジェクト・コマンド例はすべて説明目的の架空シナリオであり、実在の企業とは関係がない。
+      コマンド・Bicepコードは概念理解のための簡略化されたサンプルであり、実際の本番環境への適用前には必ずMicrosoft公式
+      ドキュメントで最新の構文・パラメーター・セキュリティ推奨事項を確認すること。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

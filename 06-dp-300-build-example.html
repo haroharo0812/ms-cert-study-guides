@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP-300 構築事例 | サンライズ空調メンテナンス工事管理DBの運用基盤</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    --code-bg: #1c1f2b; --code-ink: #dbe1f0; --code-accent: #9db4ff;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --step-num-bg: #2a4fc2;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#1c2c50;
+      --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --step-num-bg:#7d9bff;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#1c2c50;
+    --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --step-num-bg:#7d9bff;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; }
+  a { color: var(--accent); }
+  .page { max-width: 920px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; display:flex; gap:14px; flex-wrap:wrap; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(23px,3.4vw,30px); line-height:1.3; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+
+  h2 { font-size: 20px; margin: 0 0 6px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  .sec-desc { color: var(--ink-faint); font-size:13px; margin: 0 0 18px; }
+  section.block { margin-bottom: 46px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .profile-card {
+    background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px;
+    box-shadow: var(--shadow); margin-bottom: 40px;
+  }
+  .profile-card .p-title { font-weight:700; font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .profile-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px 20px; }
+  .profile-item { font-size:13px; }
+  .profile-item .k { color: var(--ink-faint); display:block; margin-bottom:2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  .profile-item .v { color: var(--ink); font-weight:600; }
+
+  table.map-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  table.map-table th { background: var(--surface-2); text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:10px 14px; border-bottom:1px solid var(--line); }
+  table.map-table td { padding: 11px 14px; font-size:13px; border-bottom:1px solid var(--line-soft); vertical-align:top; color: var(--ink-soft); }
+  table.map-table tr:last-child td { border-bottom:none; }
+  table.map-table td.skill { color: var(--ink); font-weight:600; width:30%; }
+
+  .phase { margin-bottom: 34px; }
+  .phase-head { display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .phase-num {
+    width:30px; height:30px; border-radius:50%; background: var(--step-num-bg); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .phase-title { font-size:16px; font-weight:700; }
+  .phase-sub { font-size:12.5px; color:var(--ink-faint); margin-left:42px; margin-top:-10px; margin-bottom:14px; }
+
+  .step {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .step .step-title { font-weight:700; font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between; gap:10px;flex-wrap:wrap; }
+  .step .step-title .skill-tag {
+    font-size:10.5px; font-weight:700; color: var(--accent); background: var(--accent-soft);
+    padding:2px 9px; border-radius:100px; white-space:nowrap;
+  }
+  .step ol, .step ul { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+  .step li { margin-bottom: 5px; }
+  .step p.note { font-size:12.5px; color: var(--ink-faint); margin: 8px 0 0; }
+
+  pre.code-block {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 12.5px; line-height:1.6; margin: 10px 0 0;
+    font-family:"Cascadia Code","Consolas",ui-monospace,monospace;
+  }
+  pre.code-block .cmt { color: #8992ab; }
+  .code-label {
+    font-size: 10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--code-accent);
+    font-weight:700; margin: 10px 0 -4px; display:block;
+  }
+
+  .arch-diagram {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding: 20px;
+    box-shadow: var(--shadow); margin: 16px 0; display:flex; flex-direction:column; gap:10px;
+  }
+  .arch-row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .arch-box {
+    flex:1; min-width:130px; background: var(--surface-2); border:1px solid var(--line); border-radius:8px;
+    padding:10px 12px; text-align:center; font-size:12px; color:var(--ink-soft);
+  }
+  .arch-box.hub { background: var(--accent-soft); border-color: var(--accent); color: var(--ink); font-weight:700; }
+  .arch-arrow { text-align:center; color: var(--ink-faint); font-size:12px; }
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 18px 0 0;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+  .callout.ok { border-left-color: var(--ok-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb">
+    <a href="./index.html">← 学習ガイド一覧</a>
+    <a href="./06-dp-300.html">DP-300 学習ガイド(出題範囲版)</a>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">構築事例で学ぶ DP-300</span>
+      <span class="eyebrow">基幹DB運用基盤</span>
+    </div>
+    <h1>サンライズ空調メンテナンス社「工事管理システム」Azure SQL運用基盤構築</h1>
+    <p class="lede">
+      AZ-104事例で構築したAzureインフラ上に、工事管理システムのデータベース(顧客情報・工事案件・部材マスタ・請求データ)を
+      Azure SQL Managed Instanceで構築・運用するプロジェクトを題材に、DP-300の5つのスキルドメインを解説する。
+    </p>
+  </header>
+
+  <nav class="toc">
+    <a href="#profile">プロジェクト概要</a>
+    <a href="#mapping">出題範囲との対応</a>
+    <a href="#phase1">Phase1: データプラットフォーム計画</a>
+    <a href="#phase2">Phase2: セキュアな環境</a>
+    <a href="#phase3">Phase3: 監視と性能最適化</a>
+    <a href="#phase4">Phase4: タスク自動化</a>
+    <a href="#phase5">Phase5: HA/DR</a>
+    <a href="#retro">振り返り</a>
+  </nav>
+
+  <div class="profile-card" id="profile">
+    <div class="p-title">🗄️ プロジェクト概要</div>
+    <div class="profile-grid">
+      <div class="profile-item"><span class="k">移行元</span><span class="v">オンプレミスSQL Server 2016(本社データセンター)</span></div>
+      <div class="profile-item"><span class="k">移行先</span><span class="v">Azure SQL Managed Instance(SQL Server互換性重視)</span></div>
+      <div class="profile-item"><span class="k">データ量</span><span class="v">約2.5TB(工事履歴20年分・顧客情報含む)</span></div>
+      <div class="profile-item"><span class="k">担当ロール</span><span class="v">Azure Database Administrator(DP-300受験予定)</span></div>
+      <div class="profile-item"><span class="k">RPO/RTO目標</span><span class="v">RPO 15分 / RTO 1時間</span></div>
+    </div>
+  </div>
+
+  <section class="block" id="mapping">
+    <h2>出題範囲との対応</h2>
+    <table class="map-table">
+      <tr><th>DP-300スキルドメイン</th><th>本事例での実装内容</th></tr>
+      <tr><td class="skill">1. データプラットフォーム計画</td><td>Phase1: Managed Instance選定、オンライン移行、パーティショニング</td></tr>
+      <tr><td class="skill">2. セキュアな環境</td><td>Phase2: Entra ID認証、TDE、Always Encrypted、行レベルセキュリティ</td></tr>
+      <tr><td class="skill">3. 監視と性能最適化</td><td>Phase3: Query Store、DMV、インデックスメンテナンス</td></tr>
+      <tr><td class="skill">4. タスク自動化</td><td>Phase4: SQL Agentジョブ、Bicepによるデプロイ自動化</td></tr>
+      <tr><td class="skill">5. HA/DR</td><td>Phase5: Always On可用性グループ、バックアップ、フェイルオーバーグループ</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="phase1">
+    <div class="phase-head"><span class="phase-num">1</span><span class="phase-title">データプラットフォームリソースの計画</span></div>
+    <p class="phase-sub">オンプレミスSQL Serverからの移行方式を決定し、リソースを計画・デプロイする。</p>
+
+    <div class="step">
+      <div class="step-title">1-1. 製品選定: Managed InstanceとSQL Database、Fabricの比較検討 <span class="skill-tag">1a</span></div>
+      <ol>
+        <li>既存のSQL Serverエージェントジョブ・Linked Server機能への依存が強く、高いSQL Server互換性を持つ
+        <b>Azure SQL Managed Instance</b>を選定(Azure SQL Databaseでは互換性要件を満たせないと判断)</li>
+        <li>将来的な分析基盤としてMicrosoft Fabric内のAzure SQL Databaseのユースケースも評価したが、
+        まずは基幹システムの安定移行を優先し、分析基盤は次期フェーズで検討する方針とした</li>
+      </ol>
+      <span class="code-label">Azure CLI(Managed Instance作成・抜粋)</span>
+      <pre class="code-block">az sql mi create \
+  --resource-group rg-koji-prod-japaneast \
+  --name sqlmi-koji-prod \
+  --location japaneast \
+  --subnet "/subscriptions/&lt;sub-id&gt;/resourceGroups/rg-koji-prod-japaneast/providers/Microsoft.Network/virtualNetworks/vnet-koji-prod/subnets/snet-data" \
+  --admin-user sqladminuser \
+  --admin-password "&lt;secure-password&gt;" \
+  --capacity 8 --edition GeneralPurpose \
+  --storage 512</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-2. オンライン移行によるダウンタイム最小化 <span class="skill-tag">1c</span></div>
+      <ol>
+        <li>Azure Database Migration Service(DMS)を使い、オンプレミスSQL ServerからManaged Instanceへの継続的レプリケーションを開始</li>
+        <li>初期データロード(2.5TB)を週末に実施し、平日は差分同期のみ継続</li>
+        <li>移行当日は最終カットオーバーとして、深夜メンテナンスウィンドウ(2時間)で最終差分同期とDNS切り替えのみ実施し、
+        業務影響を最小化</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-3. 工事履歴テーブルのパーティショニング <span class="skill-tag">1a</span></div>
+      <ol>
+        <li>20年分の工事履歴テーブル(約8,000万行)を年単位でテーブルパーティショニングし、
+        古いデータへのクエリが最新データの性能に影響しないよう分離</li>
+      </ol>
+      <span class="code-label">T-SQL(パーティション関数の例)</span>
+      <pre class="code-block">CREATE PARTITION FUNCTION pfWorkOrderByYear (DATE)
+AS RANGE RIGHT FOR VALUES
+('2022-01-01', '2023-01-01', '2024-01-01', '2025-01-01', '2026-01-01');
+
+CREATE PARTITION SCHEME psWorkOrderByYear
+AS PARTITION pfWorkOrderByYear ALL TO ([PRIMARY]);</pre>
+    </div>
+  </section>
+
+  <section class="block" id="phase2">
+    <div class="phase-head"><span class="phase-num">2</span><span class="phase-title">セキュアな環境の実装</span></div>
+    <p class="phase-sub">顧客情報・契約情報を扱う基幹DBとして、認証からデータ暗号化まで多層防御を実装する。</p>
+
+    <div class="step">
+      <div class="step-title">2-1. Microsoft Entra ID認証への統一 <span class="skill-tag">2a</span></div>
+      <ol>
+        <li>SQL認証(ユーザーID/パスワード)を廃止し、Managed InstanceをMicrosoft Entra ID認証に統一</li>
+        <li>アプリケーション用サービスプリンシパルに、必要最小限のデータベース権限のみ付与(最小権限の原則)</li>
+      </ol>
+      <span class="code-label">T-SQL(Entra IDユーザーの作成)</span>
+      <pre class="code-block">CREATE USER [koji-app-service@sunrise-hvac.example.com] FROM EXTERNAL PROVIDER;
+ALTER ROLE db_datareader ADD MEMBER [koji-app-service@sunrise-hvac.example.com];
+ALTER ROLE db_datawriter ADD MEMBER [koji-app-service@sunrise-hvac.example.com];</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-2. 透過的データ暗号化(TDE)とAlways Encrypted <span class="skill-tag">2b</span></div>
+      <ol>
+        <li>データベース全体にTDEを適用し、ディスク上のデータを暗号化(Managed Instanceは既定で有効)</li>
+        <li>顧客の銀行口座情報カラムにAlways Encryptedを適用し、DBA権限を持つ担当者でも復号できないよう分離</li>
+      </ol>
+      <span class="code-label">T-SQL(Always Encrypted対象カラムの指定イメージ)</span>
+      <pre class="code-block">ALTER TABLE dbo.CustomerBankAccount
+ALTER COLUMN AccountNumber NVARCHAR(50)
+COLLATE Japanese_CI_AS
+ENCRYPTED WITH (
+  COLUMN_ENCRYPTION_KEY = CEK_CustomerBankAccount,
+  ENCRYPTION_TYPE = Deterministic,
+  ALGORITHM = 'AEAD_AES_256_CBC_HMAC_SHA_256'
+);</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-3. 行レベルセキュリティによる拠点間データ分離 <span class="skill-tag">2c</span></div>
+      <ol>
+        <li>拠点担当者は自拠点の工事案件のみ閲覧可能とする行レベルセキュリティポリシーを実装</li>
+      </ol>
+      <span class="code-label">T-SQL(行レベルセキュリティ)</span>
+      <pre class="code-block">CREATE FUNCTION dbo.fn_SiteAccessPredicate(@SiteId INT)
+RETURNS TABLE
+WITH SCHEMABINDING
+AS RETURN SELECT 1 AS AccessResult
+WHERE @SiteId = CAST(SESSION_CONTEXT(N'CurrentSiteId') AS INT)
+   OR IS_ROLEMEMBER('db_owner') = 1;
+
+CREATE SECURITY POLICY SiteFilterPolicy
+ADD FILTER PREDICATE dbo.fn_SiteAccessPredicate(SiteId) ON dbo.WorkOrder;</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-4. 監査とデータ分類 <span class="skill-tag">2c</span></div>
+      <ol>
+        <li>データベース監査を有効化し、顧客テーブルへのアクセスログをLog Analyticsに90日間保持</li>
+        <li>Purview経由でデータ分類を実施し、「個人情報」ラベルが付与されたカラムを棚卸し</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase3">
+    <div class="phase-head"><span class="phase-num">3</span><span class="phase-title">監視と性能最適化</span></div>
+    <p class="phase-sub">月末の請求バッチ処理時に発生していた性能問題を、DMVとQuery Storeで特定・改善する。</p>
+
+    <div class="step">
+      <div class="step-title">3-1. Query Storeによる性能劣化クエリの特定 <span class="skill-tag">3b</span></div>
+      <ol>
+        <li>Query Storeを有効化し、月末バッチ実行時間帯の「リソース消費上位クエリ」を可視化</li>
+        <li>請求集計クエリが、パーティション化前のインデックス設計のままで全件スキャンしていたことを実行プランから特定</li>
+      </ol>
+      <span class="code-label">T-SQL(Query Store有効化)</span>
+      <pre class="code-block">ALTER DATABASE KojiManagement SET QUERY_STORE = ON;
+ALTER DATABASE KojiManagement SET QUERY_STORE (
+  OPERATION_MODE = READ_WRITE,
+  DATA_FLUSH_INTERVAL_SECONDS = 900,
+  QUERY_CAPTURE_MODE = AUTO
+);</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-2. インデックス設計の見直し <span class="skill-tag">3c</span></div>
+      <ol>
+        <li>パーティション列(工事年度)を先頭に含む非クラスター化インデックスを追加し、バッチ集計クエリの対象範囲を絞り込み</li>
+        <li>自動チューニング(Automatic Tuning)を有効化し、以降のインデックス提案をAzureが自動適用するよう設定</li>
+      </ol>
+      <span class="code-label">T-SQL(パーティション整合インデックス作成)</span>
+      <pre class="code-block">CREATE NONCLUSTERED INDEX IX_WorkOrder_Year_SiteId
+ON dbo.WorkOrder (WorkYear, SiteId)
+INCLUDE (Amount, Status)
+ON psWorkOrderByYear(WorkYear);</pre>
+      <p class="note">改善結果: 月末バッチ処理時間が約3時間20分から42分に短縮。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-3. メンテナンスタスクの定期実行 <span class="skill-tag">3c</span></div>
+      <ol>
+        <li>週次のインデックス再構築・統計情報更新タスクをメンテナンスウィンドウ(日曜深夜)に設定</li>
+        <li>データベース整合性チェック(DBCC CHECKDB)を月次で実行し、結果をログに記録</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase4">
+    <div class="phase-head"><span class="phase-num">4</span><span class="phase-title">タスク自動化の構成</span></div>
+    <p class="phase-sub">日常運用を人手作業から自動化タスクへ移行する。</p>
+
+    <div class="step">
+      <div class="step-title">4-1. SQL Server Agentジョブによるメンテナンス自動化 <span class="skill-tag">4a</span></div>
+      <ol>
+        <li>統計情報更新・インデックス再構築・古いバックアップファイル削除の3ジョブをスケジュール化</li>
+        <li>ジョブ失敗時にTeamsチャネルへ自動通知するアラートを構成</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">4-2. Bicepによるデプロイの自動化 <span class="skill-tag">4b</span></div>
+      <span class="code-label">Azure CLI(パイプラインからのBicepデプロイ想定)</span>
+      <pre class="code-block"><span class="cmt"># CI/CDパイプラインからスキーマ変更をデプロイする自動化スクリプト例</span>
+az deployment group create \
+  --resource-group rg-koji-prod-japaneast \
+  --template-file sqlmi-schema-update.bicep \
+  --parameters environment=prod</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">4-3. Elastic Jobsによる将来のマルチテナント対応準備 <span class="skill-tag">4c</span></div>
+      <ol>
+        <li>将来的にグループ会社ごとにデータベースを分離する構想に備え、複数DBへ一括でメンテナンスタスクを実行できる
+        Elastic Jobsの試験導入を検証環境で実施</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase5">
+    <div class="phase-head"><span class="phase-num">5</span><span class="phase-title">HA/DR環境の計画と構成</span></div>
+    <p class="phase-sub">上場企業の基幹システムとして、RPO15分・RTO1時間を満たすHA/DR構成を実装する。</p>
+
+    <div class="step">
+      <div class="step-title">5-1. Always On可用性グループによる高可用性 <span class="skill-tag">5c</span></div>
+      <ol>
+        <li>Managed Instance内で自動フェイルオーバーグループを構成し、ゾーン障害時に自動的にセカンダリへ切り替え</li>
+      </ol>
+      <span class="code-label">Azure CLI(フェイルオーバーグループ作成)</span>
+      <pre class="code-block">az sql instance-failover-group create \
+  --name fog-koji-prod \
+  --resource-group rg-koji-prod-japaneast \
+  --mi sqlmi-koji-prod \
+  --partner-resource-group rg-koji-dr-japanwest \
+  --partner-mi sqlmi-koji-dr \
+  --failover-policy Automatic \
+  --grace-period 1</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">5-2. バックアップ戦略とポイントインタイムリストア <span class="skill-tag">5b</span></div>
+      <ol>
+        <li>自動バックアップ(フル週次・差分日次・ログ5〜10分間隔)により、ポイントインタイムリストアで
+        RPO15分の目標を達成する構成とした</li>
+        <li>長期保持ポリシー(LTR)を設定し、月次バックアップを7年間保持(監査対応要件)</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">5-3. 西日本リージョンへのDRサイト構築とフェイルオーバー訓練 <span class="skill-tag">5c</span></div>
+      <ol>
+        <li>japanwestリージョンにセカンダリManaged Instanceを構築し、非同期レプリケーションを構成</li>
+        <li>年1回、実際にフェイルオーバーを実行する訓練を実施し、RTO1時間の目標達成を検証(初回訓練実績: 48分)</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="retro">
+    <h2>振り返り: この構築事例から学べること</h2>
+    <div class="callout ok">
+      <b>DP-300は「移行してからが本番」という視点が重要な試験。</b>
+      本事例が示す通り、Phase1の移行完了はゴールではなく、Phase2(セキュリティ)・Phase3(性能)・Phase4(自動化)・
+      Phase5(HA/DR)という継続的な運用改善こそがDBAの本質的な仕事になる。特にPhase3の性能改善(3時間20分→42分)のように、
+      DMV・Query Storeを使った「実際のボトルネックを数値で特定してから対処する」姿勢は、出題範囲全体を貫く実務的な考え方であり、
+      試験のシナリオ問題でも同様の因果関係を問われることが多い。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページの企業・プロジェクト・コード例・改善数値はすべて説明目的の架空シナリオであり、実在の企業とは関係がない。
+      T-SQL・CLIコマンドは概念理解のための簡略化されたサンプルであり、実際の本番データベースへの適用前には必ず
+      Microsoft公式ドキュメントで最新の構文・パフォーマンスへの影響を確認すること。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundational C# 構築事例 | サンライズ空調メンテナンス新人研修 - 点検ツール開発</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #0d7d6d; --accent-soft: #dff3f0;
+    --code-bg: #1c1f2b; --code-ink: #dbe1f0; --code-accent: #7ee3cf;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --step-num-bg: #0d7d6d;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#5fd6c4; --accent-soft:#103631;
+      --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#7ee3cf;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --step-num-bg:#5fd6c4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#5fd6c4; --accent-soft:#103631;
+    --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#7ee3cf;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --step-num-bg:#5fd6c4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #0d7d6d; --accent-soft: #dff3f0;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; }
+  a { color: var(--accent); }
+  .page { max-width: 920px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; display:flex; gap:14px; flex-wrap:wrap; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(23px,3.4vw,30px); line-height:1.3; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+
+  h2 { font-size: 20px; margin: 0 0 6px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  .sec-desc { color: var(--ink-faint); font-size:13px; margin: 0 0 18px; }
+  section.block { margin-bottom: 46px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .profile-card {
+    background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px;
+    box-shadow: var(--shadow); margin-bottom: 40px;
+  }
+  .profile-card .p-title { font-weight:700; font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .profile-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px 20px; }
+  .profile-item { font-size:13px; }
+  .profile-item .k { color: var(--ink-faint); display:block; margin-bottom:2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  .profile-item .v { color: var(--ink); font-weight:600; }
+
+  table.map-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  table.map-table th { background: var(--surface-2); text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:10px 14px; border-bottom:1px solid var(--line); }
+  table.map-table td { padding: 11px 14px; font-size:13px; border-bottom:1px solid var(--line-soft); vertical-align:top; color: var(--ink-soft); }
+  table.map-table tr:last-child td { border-bottom:none; }
+  table.map-table td.skill { color: var(--ink); font-weight:600; width:30%; }
+
+  .phase { margin-bottom: 34px; }
+  .phase-head { display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .phase-num {
+    width:30px; height:30px; border-radius:50%; background: var(--step-num-bg); color:#06231e;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .phase-title { font-size:16px; font-weight:700; }
+  .phase-sub { font-size:12.5px; color:var(--ink-faint); margin-left:42px; margin-top:-10px; margin-bottom:14px; }
+
+  .step {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .step .step-title { font-weight:700; font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between; gap:10px;flex-wrap:wrap; }
+  .step .step-title .skill-tag {
+    font-size:10.5px; font-weight:700; color: var(--accent); background: var(--accent-soft);
+    padding:2px 9px; border-radius:100px; white-space:nowrap;
+  }
+  .step ol, .step ul { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+  .step li { margin-bottom: 5px; }
+  .step p.note { font-size:12.5px; color: var(--ink-faint); margin: 8px 0 0; }
+
+  pre.code-block {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 12.5px; line-height:1.6; margin: 10px 0 0;
+    font-family:"Cascadia Code","Consolas",ui-monospace,monospace;
+  }
+  pre.code-block .cmt { color: #8992ab; }
+  .code-label {
+    font-size: 10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--code-accent);
+    font-weight:700; margin: 10px 0 -4px; display:block;
+  }
+  .output-block {
+    background: var(--surface-2); border:1px dashed var(--line); border-radius:8px; padding:10px 14px;
+    font-size:12px; margin-top:8px; color: var(--ink-soft); font-family:"Cascadia Code",monospace;
+  }
+  .output-label { font-size:10.5px; text-transform:uppercase; color: var(--ink-faint); letter-spacing:.05em; font-weight:700; margin-bottom:4px; display:block; }
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 18px 0 0;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+  .callout.ok { border-left-color: var(--ok-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb">
+    <a href="./index.html">← 学習ガイド一覧</a>
+    <a href="./03-foundational-csharp.html">Foundational C# 学習ガイド(出題範囲版)</a>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">構築事例で学ぶ Foundational C#</span>
+      <span class="eyebrow">新人研修プロジェクト</span>
+    </div>
+    <h1>サンライズ空調メンテナンス社 新人エンジニア研修「設備点検チェックツール」開発</h1>
+    <p class="lede">
+      情報システム部に配属された新卒エンジニアが、Foundational C# with Microsoftの6パートで学ぶ範囲だけを使い、
+      現場エンジニアの点検業務を補助する簡易コンソールアプリを1週間で開発する、という研修課題を通じて出題範囲を解説する。
+      OOP・LINQなど範囲外の技術は使わず、あくまで「変数・制御構造・配列・メソッド・デバッグ」の基礎のみで完結させる。
+    </p>
+  </header>
+
+  <nav class="toc">
+    <a href="#profile">研修プロジェクト概要</a>
+    <a href="#mapping">出題範囲との対応</a>
+    <a href="#phase1">Day1-2: 基本構文と入出力</a>
+    <a href="#phase2">Day3: 制御構造とロジック</a>
+    <a href="#phase3">Day4: データ型と配列操作</a>
+    <a href="#phase4">Day5: メソッド化</a>
+    <a href="#phase5">Day6-7: デバッグと例外処理</a>
+    <a href="#retro">振り返り</a>
+  </nav>
+
+  <div class="profile-card" id="profile">
+    <div class="p-title">🎓 研修プロジェクト概要</div>
+    <div class="profile-grid">
+      <div class="profile-item"><span class="k">対象者</span><span class="v">新卒エンジニア(プログラミング未経験可)</span></div>
+      <div class="profile-item"><span class="k">期間</span><span class="v">1週間(Day1〜Day7)</span></div>
+      <div class="profile-item"><span class="k">開発ツール</span><span class="v">Visual Studio Code + .NET SDK</span></div>
+      <div class="profile-item"><span class="k">成果物</span><span class="v">設備点検チェックコンソールアプリ(単一.csファイル)</span></div>
+      <div class="profile-item"><span class="k">業務背景</span><span class="v">現場エンジニアが日々の点検結果を入力し、要対応設備を一覧表示する簡易ツール</span></div>
+    </div>
+  </div>
+
+  <section class="block" id="mapping">
+    <h2>出題範囲との対応</h2>
+    <table class="map-table">
+      <tr><th>学習パス(Part)</th><th>本研修での実装内容</th></tr>
+      <tr><td class="skill">Part1: 基本構文</td><td>設備名・点検日をコンソールに出力する第一歩</td></tr>
+      <tr><td class="skill">Part2-3: 制御構造</td><td>点検結果(正常/要注意/異常)によって分岐するロジック</td></tr>
+      <tr><td class="skill">Part4: データ型・配列</td><td>複数設備の点検データを配列で管理し、要対応設備を抽出</td></tr>
+      <tr><td class="skill">Part5: メソッド</td><td>判定ロジック・表示処理をメソッドに分割し再利用可能にする</td></tr>
+      <tr><td class="skill">Part6: デバッグ</td><td>不正な入力値へのtry-catch対応、VS Codeブレークポイントでの動作確認</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="phase1">
+    <div class="phase-head"><span class="phase-num">1</span><span class="phase-title">Day1-2: 基本構文と最初の出力</span></div>
+    <p class="phase-sub">Part1「Write your first code using C#」の内容をそのまま実践する。</p>
+
+    <div class="step">
+      <div class="step-title">1-1. コンソールへの基本出力とデータ型の理解 <span class="skill-tag">Part1</span></div>
+      <ol>
+        <li>VS Codeで新規コンソールプロジェクトを作成(<span class="mono">dotnet new console -n EquipmentCheckTool</span>)</li>
+        <li>点検担当者名・点検日を変数に格納し、文字列補間で出力する練習を実施</li>
+      </ol>
+      <span class="code-label">Program.cs(第一歩)</span>
+      <pre class="code-block"><span class="cmt">// 設備点検チェックツール - Day1: 基本出力</span>
+string inspectorName = "田中 太郎";
+string inspectionDate = "2026-07-14";
+int siteId = 12;
+
+Console.WriteLine($"点検担当: {inspectorName}");
+Console.WriteLine($"点検日: {inspectionDate}");
+Console.WriteLine($"拠点ID: {siteId}");</pre>
+      <div class="output-block"><span class="output-label">実行結果</span>点検担当: 田中 太郎
+点検日: 2026-07-14
+拠点ID: 12</div>
+    </div>
+  </section>
+
+  <section class="block" id="phase2">
+    <div class="phase-head"><span class="phase-num">2</span><span class="phase-title">Day3: 制御構造で点検ロジックを組む</span></div>
+    <p class="phase-sub">Part2-3「if/else, switch-case, for/while」を使い、点検結果の判定ロジックを実装する。</p>
+
+    <div class="step">
+      <div class="step-title">2-1. if/else if/elseによる状態判定 <span class="skill-tag">Part2</span></div>
+      <ol>
+        <li>点検スコア(0〜100)を入力すると、「正常」「要注意」「異常・即対応」を判定するロジックを実装</li>
+      </ol>
+      <span class="code-label">判定ロジック(if-else)</span>
+      <pre class="code-block">Console.Write("点検スコアを入力してください(0-100): ");
+int score = int.Parse(Console.ReadLine());
+
+if (score >= 80)
+{
+    Console.WriteLine("判定: 正常");
+}
+else if (score >= 50)
+{
+    Console.WriteLine("判定: 要注意 - 次回点検を早める");
+}
+else
+{
+    Console.WriteLine("判定: 異常・即対応が必要");
+}</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-2. switch-caseによる設備種別ごとの点検項目分岐 <span class="skill-tag">Part3</span></div>
+      <span class="code-label">switch-case</span>
+      <pre class="code-block">Console.Write("設備種別を入力(1:室外機 2:室内機 3:配管): ");
+int equipType = int.Parse(Console.ReadLine());
+
+switch (equipType)
+{
+    case 1:
+        Console.WriteLine("チェック項目: 振動・異音・冷媒漏れ");
+        break;
+    case 2:
+        Console.WriteLine("チェック項目: フィルター汚れ・風量");
+        break;
+    case 3:
+        Console.WriteLine("チェック項目: 断熱材劣化・腐食");
+        break;
+    default:
+        Console.WriteLine("不明な設備種別です");
+        break;
+}</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-3. whileループによる複数件連続入力 <span class="skill-tag">Part3</span></div>
+      <span class="code-label">do-while</span>
+      <pre class="code-block">int inputCount = 0;
+string continueInput;
+
+do
+{
+    Console.WriteLine($"--- {inputCount + 1}件目の点検データ入力 ---");
+    <span class="cmt">// (ここに点検データ入力処理が入る)</span>
+    inputCount++;
+
+    Console.Write("続けて入力しますか?(y/n): ");
+    continueInput = Console.ReadLine();
+
+} while (continueInput == "y");
+
+Console.WriteLine($"合計 {inputCount} 件の点検データを記録しました。");</pre>
+    </div>
+  </section>
+
+  <section class="block" id="phase3">
+    <div class="phase-head"><span class="phase-num">3</span><span class="phase-title">Day4: データ型と配列で複数設備を管理</span></div>
+    <p class="phase-sub">Part4「変数データの操作」を使い、1拠点あたり複数設備の点検結果を配列で一括管理する。</p>
+
+    <div class="step">
+      <div class="step-title">3-1. 配列とforeachによる一覧表示 <span class="skill-tag">Part4</span></div>
+      <span class="code-label">配列とforeach</span>
+      <pre class="code-block">string[] equipmentNames = { "室外機A-1", "室外機A-2", "室内機B-1", "配管C-1" };
+int[] inspectionScores = { 85, 42, 91, 67 };
+
+Console.WriteLine("=== 拠点12 点検結果一覧 ===");
+for (int i = 0; i < equipmentNames.Length; i++)
+{
+    string status = inspectionScores[i] >= 80 ? "正常"
+                   : inspectionScores[i] >= 50 ? "要注意"
+                   : "異常";
+    Console.WriteLine($"{equipmentNames[i]}: スコア{inspectionScores[i]} ({status})");
+}</pre>
+      <div class="output-block"><span class="output-label">実行結果</span>=== 拠点12 点検結果一覧 ===
+室外機A-1: スコア85 (正常)
+室外機A-2: スコア42 (異常)
+室内機B-1: スコア91 (正常)
+配管C-1: スコア67 (要注意)</div>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-2. 文字列フォーマットによる出力の整形 <span class="skill-tag">Part4</span></div>
+      <ol>
+        <li>点検日を<span class="mono">yyyy年MM月dd日</span>形式に整形して表示する処理を追加</li>
+        <li>要対応設備のみを絞り込み、担当者への通知メッセージ文を組み立てる文字列操作を実装</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase4">
+    <div class="phase-head"><span class="phase-num">4</span><span class="phase-title">Day5: メソッド化してコードを整理</span></div>
+    <p class="phase-sub">Part5「メソッドの作成」を使い、判定ロジックを再利用可能な関数へ切り出す。</p>
+
+    <div class="step">
+      <div class="step-title">4-1. 引数と戻り値を持つメソッドへの分割 <span class="skill-tag">Part5</span></div>
+      <span class="code-label">メソッド化</span>
+      <pre class="code-block">static string JudgeStatus(int score)
+{
+    if (score >= 80) return "正常";
+    if (score >= 50) return "要注意";
+    return "異常・即対応";
+}
+
+static void PrintEquipmentReport(string name, int score)
+{
+    string status = JudgeStatus(score);
+    Console.WriteLine($"{name}: スコア{score} ({status})");
+}
+
+<span class="cmt">// メイン処理から呼び出し</span>
+string[] names = { "室外機A-1", "室外機A-2" };
+int[] scores = { 85, 42 };
+
+for (int i = 0; i < names.Length; i++)
+{
+    PrintEquipmentReport(names[i], scores[i]);
+}</pre>
+      <p class="note">出力処理と判定ロジックを分離したことで、後続の「要対応設備リスト作成」機能が
+      JudgeStatusメソッドを再利用するだけで実装できるようになった。</p>
+    </div>
+  </section>
+
+  <section class="block" id="phase5">
+    <div class="phase-head"><span class="phase-num">5</span><span class="phase-title">Day6-7: デバッグと例外処理で堅牢化</span></div>
+    <p class="phase-sub">Part6「デバッグ」を使い、現場エンジニアが誤入力しても落ちないツールに仕上げる。</p>
+
+    <div class="step">
+      <div class="step-title">5-1. VS Codeデバッガーでのブレークポイント確認 <span class="skill-tag">Part6</span></div>
+      <ol>
+        <li>判定ロジックの境界値(スコア79/80、49/50)で意図通りに分岐するか、ブレークポイントを設置しステップ実行で確認</li>
+        <li>変数ウォッチ機能で<span class="mono">score</span>と<span class="mono">status</span>の値の変化を追跡</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">5-2. try-catchによる不正入力への対応 <span class="skill-tag">Part6</span></div>
+      <span class="code-label">例外処理</span>
+      <pre class="code-block">Console.Write("点検スコアを入力してください(0-100): ");
+string input = Console.ReadLine();
+
+try
+{
+    int score = int.Parse(input);
+    if (score < 0 || score > 100)
+    {
+        throw new ArgumentOutOfRangeException(nameof(score), "スコアは0〜100の範囲で入力してください。");
+    }
+    Console.WriteLine($"判定: {JudgeStatus(score)}");
+}
+catch (FormatException)
+{
+    Console.WriteLine("エラー: 数値を入力してください。");
+}
+catch (ArgumentOutOfRangeException ex)
+{
+    Console.WriteLine($"エラー: {ex.Message}");
+}</pre>
+      <p class="note">現場エンジニアが誤って「異常」と文字入力してしまっても、アプリが強制終了せずエラーメッセージを
+      表示して再入力を促せるようになった。</p>
+    </div>
+  </section>
+
+  <section class="block" id="retro">
+    <h2>振り返り: この構築事例から学べること</h2>
+    <div class="callout ok">
+      <b>Foundational C#の範囲だけでも、実務で使える小規模ツールは十分に作れる。</b>
+      本研修課題が示す通り、クラス設計(OOP)やデータベース接続がなくても、変数・制御構造・配列・メソッド・例外処理の
+      組み合わせだけで、現場の業務を支える実用的なコンソールアプリが完成する。次のステップとして、このツールを
+      「Build .NET applications with C#」学習パスでファイルI/O対応させ、点検データをCSV保存できるように拡張していく流れが
+      自然な学習の連続性になる。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページの企業・研修プログラム・コード例はすべて説明目的の架空シナリオであり、実在の企業とは関係がない。
+      コード例はFoundational C#の学習範囲に沿った簡略化されたサンプルであり、実務コードとしては入力検証・ロギング等の
+      追加考慮が必要になる。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

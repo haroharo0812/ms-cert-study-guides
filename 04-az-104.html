@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-104 学習ガイド | Azure Administrator Associate</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  h4 { font-size:13px; margin:14px 0 6px; color: var(--ink); font-weight:700; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .domain { margin-bottom: 26px; background: var(--surface); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .domain-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .domain-head .name { font-weight:700; font-size: 14.5px; }
+  .domain-head .weight { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; }
+  .bar { height:6px; border-radius:100px; background: var(--bar-bg); overflow:hidden; margin-bottom:14px; }
+  .bar > span { display:block; height:100%; background: var(--accent); border-radius:100px; }
+  .domain h4:first-of-type { margin-top: 4px; }
+  .domain ul { margin:0; padding-left:18px; font-size:13.5px; color: var(--ink-soft); }
+  .domain li { margin-bottom: 3px; }
+
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px,1fr)); gap: 14px; }
+  .path-block { background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow: var(--shadow); }
+  .path-block .path-title { font-weight:700; font-size:13.5px; margin-bottom:8px; }
+  .path-block ol { margin:0; padding-left:18px; font-size:12.5px; color: var(--ink-soft); }
+  .path-block ol li { margin-bottom:3px; }
+  .path-block ol li a { color: var(--ink); text-decoration:none; border-bottom:1px dotted var(--line); }
+  .path-block ol li a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card, span.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  .related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 04</span>
+      <span class="eyebrow">Azure Associate</span>
+    </div>
+    <h1>AZ-104: Microsoft Azure Administrator Associate</h1>
+    <p class="lede">
+      Azure管理者としての中核スキル(ID・ガバナンス、ストレージ、コンピュート、仮想ネットワーク、監視)を認定する資格。
+      AZ-305(Solutions Architect Expert)・AZ-400(DevOps Engineer Expert)の前提条件にもなる、Azureキャリアの土台となる資格。
+    </p>
+    <div class="meta-row">
+      <span>レベル <b>Intermediate</b></span>
+      <span>ロール <b>Administrator</b></span>
+      <span>更新頻度 <b>12か月・無料オンライン更新</b></span>
+      <span>最終更新 <b>2026-04-17</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#overview">概要・前提</a>
+    <a href="#logistics">試験概要</a>
+    <a href="#skills">出題範囲</a>
+    <a href="#paths">学習パス(28モジュール)</a>
+    <a href="#resources">公式リソース</a>
+    <a href="#related">関連資格</a>
+    <a href="#topics">関連トピック</a>
+    <a href="#external">外部リソース</a>
+    <a href="#notes">2026年の更新情報</a>
+  </nav>
+
+  <section class="block" id="overview">
+    <h2>概要・前提知識</h2>
+    <p>
+      対象者は、組織のAzure環境(仮想ネットワーク・ストレージ・コンピュート・ID・セキュリティ・ガバナンス)の実装・管理・監視に関する
+      専門知識を持つ担当者。多くの場合、クラウドインフラ実装チームの一員として、ネットワーク・セキュリティ・データベース・
+      アプリケーション開発・DevOpsの各担当者と連携する。
+    </p>
+    <ul>
+      <li>推奨される事前知識: OS、ネットワーキング、サーバー、仮想化</li>
+      <li>推奨される実務経験: PowerShell、Azure CLI、Azureポータル、ARMテンプレート/Bicepファイル、Microsoft Entra ID</li>
+      <li>正式な前提資格はないが、各学習パスはAZ-900(Azure Fundamentals)相当の知識を前提としている</li>
+    </ul>
+  </section>
+
+  <section class="block" id="logistics">
+    <h2>試験概要</h2>
+    <table class="info-table">
+      <tr><td>試験コード</td><td class="mono">AZ-104</td></tr>
+      <tr><td>試験時間</td><td>100分</td></tr>
+      <tr><td>合格ライン</td><td>1000点満点中700点</td></tr>
+      <tr><td>出題形式</td><td>インタラクティブな出題を含む可能性あり(ラボ形式等)。詳細な問題数は非公開</td></tr>
+      <tr><td>受験方法</td><td>Pearson VUE(オンライン監督/テストセンター)</td></tr>
+      <tr><td>試験言語</td><td>英語、中国語(簡体字/繁体字)、韓国語、日本語、フランス語、スペイン語、ドイツ語、ポルトガル語(ブラジル)、イタリア語</td></tr>
+      <tr><td>受験費用</td><td>目安 $165 USD(2021年以降据え置きとの報告あり) <span class="tag unconf">公式ページに明記なし</span></td></tr>
+      <tr><td>更新頻度</td><td>12か月ごと、Microsoft Learn上のオンライン評価で無料更新</td></tr>
+      <tr><td>再受験</td><td>不合格から24時間後に再受験可</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="skills">
+    <h2>出題範囲(スキル項目・2026-04-17改訂版)</h2>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">1. Azure IDとガバナンスの管理</span><span class="weight">20–25%</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>Microsoft Entraユーザー・グループの管理</h4>
+      <ul><li>ユーザー/グループの作成、プロパティ管理、ライセンス管理、外部ユーザー管理、SSPR構成</li></ul>
+      <h4>Azureリソースへのアクセス管理</h4>
+      <ul><li>組み込みロールの管理、スコープごとのロール割り当て、アクセス割り当ての解釈</li></ul>
+      <h4>サブスクリプションとガバナンスの管理</h4>
+      <ul><li>Azure Policyの実装・管理、リソースロック、タグ付け、リソースグループ/サブスクリプション管理</li><li>Azure Advisorによるコスト管理(アラート・予算)、管理グループ構成</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">2. ストレージの実装と管理</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>ストレージへのアクセス構成</h4>
+      <ul><li>ストレージファイアウォール/VNet構成、SASトークン、アクセスキー、Azure Files向けID基盤アクセス</li></ul>
+      <h4>ストレージアカウントの構成・管理</h4>
+      <ul><li>冗長性・オブジェクトレプリケーション・暗号化の構成、Storage Explorer/AzCopyによるデータ管理</li></ul>
+      <h4>Azure Files / Blob Storageの構成</h4>
+      <ul><li>ファイル共有・コンテナー作成、ストレージ階層、ソフト削除、スナップショット、ライフサイクル管理、バージョニング</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">3. Azureコンピューティングリソースの展開と管理</span><span class="weight">20–25%</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>ARM/Bicepによる自動デプロイ</h4>
+      <ul><li>テンプレートの解釈・修正・デプロイ、ARM⇔Bicep相互変換</li></ul>
+      <h4>仮想マシンの作成・構成</h4>
+      <ul><li>VM作成、ホスト暗号化、リソースグループ/サブスクリプション/リージョン間移動、サイズ管理、ディスク管理、可用性ゾーン/セット、スケールセット</li></ul>
+      <h4>コンテナーのプロビジョニング</h4>
+      <ul><li>Azure Container Registry、Container Instances、Container Apps、サイジング/スケーリング</li></ul>
+      <h4>Azure App Serviceの作成・構成</h4>
+      <ul><li>Appサービスプラン、スケーリング、証明書/TLS、カスタムDNS、バックアップ、ネットワーク設定、デプロイスロット</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">4. 仮想ネットワーキングの実装と管理</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>仮想ネットワークの構成・管理</h4>
+      <ul><li>VNet/サブネット作成、VNetピアリング、パブリックIP、ユーザー定義ルート、接続トラブルシューティング</li></ul>
+      <h4>安全なアクセスの構成</h4>
+      <ul><li>NSG/ASG作成、有効なセキュリティルールの評価、Azure Bastion、サービス/プライベートエンドポイント</li></ul>
+      <h4>名前解決とロードバランシング</h4>
+      <ul><li>Azure DNS、内部/パブリックロードバランサー、トラブルシューティング</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">5. Azureリソースの監視と保守</span><span class="weight">10–15%</span></div>
+      <div class="bar"><span style="width:12%"></span></div>
+      <h4>Azureでのリソース監視</h4>
+      <ul><li>Azure Monitorのメトリック解釈、ログ設定・クエリ、アラートルール/アクショングループ、Monitor Insights、Network Watcher</li></ul>
+      <h4>バックアップとリカバリの実装</h4>
+      <ul><li>Recovery Services vault、Backup vault、バックアップポリシー、Azure Backupでの復元、Site Recoveryのフェイルオーバー</li></ul>
+    </div>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>Microsoft Learn 学習パス(全6パス・28モジュール)</h2>
+    <div class="path-grid">
+      <div class="path-block">
+        <div class="path-title">パス1: 前提条件(2モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-cloud-shell/" target="_blank" rel="noopener">Introduction to Azure Cloud Shell</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/create-azure-resource-manager-template-vs-code/" target="_blank" rel="noopener">Deploy Azure infrastructure by using JSON ARM templates</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-administrator-prerequisites/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス2: ID・ガバナンス管理(6モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/understand-azure-active-directory/" target="_blank" rel="noopener">Understand Microsoft Entra ID</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/create-configure-manage-identities/" target="_blank" rel="noopener">Create, configure, and manage identities</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/describe-core-architectural-components-of-azure/" target="_blank" rel="noopener">Describe the core architectural components of Azure</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/sovereignty-policy-initiatives/" target="_blank" rel="noopener">Azure Policy initiatives</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/secure-azure-resources-with-rbac/" target="_blank" rel="noopener">Secure your Azure resources with Azure RBAC</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/allow-users-reset-their-password/" target="_blank" rel="noopener">Microsoft Entra self-service password reset</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-manage-identities-governance/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス3: ストレージ管理(4モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-storage-accounts/" target="_blank" rel="noopener">Configure storage accounts</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-blob-storage/" target="_blank" rel="noopener">Configure Azure Blob Storage</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-storage-security/" target="_blank" rel="noopener">Configure Azure Storage security</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-azure-files-file-sync/" target="_blank" rel="noopener">Configure Azure Files</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-manage-storage/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス4: コンピュート管理(5モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-virtual-machines/" target="_blank" rel="noopener">Introduction to Azure virtual machines</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-virtual-machine-availability/" target="_blank" rel="noopener">Configure virtual machine availability</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-app-service-plans/" target="_blank" rel="noopener">Configure Azure App Service plans</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-azure-app-services/" target="_blank" rel="noopener">Configure Azure App Service</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-azure-container-instances/" target="_blank" rel="noopener">Configure Azure Container Instances</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-manage-compute-resources/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス5: 仮想ネットワーク管理(8モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-virtual-networks/" target="_blank" rel="noopener">Configure virtual networks</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-network-security-groups/" target="_blank" rel="noopener">Configure network security groups</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/host-domain-azure-dns/" target="_blank" rel="noopener">Host your domain on Azure DNS</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-vnet-peering/" target="_blank" rel="noopener">Configure Azure Virtual Network peering</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/control-network-traffic-flow-with-routes/" target="_blank" rel="noopener">Control traffic flow with routes</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-load-balancer/" target="_blank" rel="noopener">Introduction to Azure Load Balancer</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-application-gateway/" target="_blank" rel="noopener">Introduction to Azure Application Gateway</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-network-watcher/" target="_blank" rel="noopener">Introduction to Azure Network Watcher</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-manage-virtual-networks/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス6: 監視・バックアップ(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/intro-to-azure-backup/" target="_blank" rel="noopener">Introduction to Azure Backup</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/protect-virtual-machines-with-azure-backup/" target="_blank" rel="noopener">Protect virtual machines with Azure Backup</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/monitor-azure-vm-using-diagnostic-data/" target="_blank" rel="noopener">Monitor Azure VMs with Azure Monitor</a></li>
+        </ol>
+        <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/az-104-monitor-backup-resources/" target="_blank" rel="noopener">パス全体 →</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>公式リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/" target="_blank" rel="noopener">認定資格公式ページ</a></span><span class="desc">概要・受験リンク</span></li>
+      <li><span class="label"><a href="https://aka.ms/AZ104-StudyGuide" target="_blank" rel="noopener">公式スタディガイド</a></span><span class="desc">出題範囲の詳細・変更履歴</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/training/courses/az-104t00" target="_blank" rel="noopener">講座 AZ-104T00-A</a></span><span class="desc">インストラクター主導コース</span></li>
+      <li><span class="label">練習アセスメント</span><span class="desc">認定資格公式ページ内から利用可能(無料)</span></li>
+      <li><span class="label"><a href="https://go.microsoft.com/fwlink/?linkid=2226877" target="_blank" rel="noopener">試験サンドボックス</a></span><span class="desc">出題形式の事前体験</span></li>
+      <li><span class="label"><a href="https://aka.ms/AZ104-ExamPrep" target="_blank" rel="noopener">試験対策ビデオシリーズ</a></span><span class="desc">Exam Readiness Zone(公式)</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="related">
+    <h2>関連資格</h2>
+    <div class="related-grid">
+      <a class="related-card" href="./05-az-700.html"><span class="code">AZ-700</span>Azure Network Engineer Associate(AZ-104知識が土台)</a>
+      <span class="related-card" style="opacity:.7"><span class="code">AZ-305</span>Azure Solutions Architect Expert(AZ-104が前提 <span class="tag unconf">要検証</span>)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">AZ-400</span>DevOps Engineer Expert(AZ-104またはAZ-204が前提 <span class="tag unconf">要検証</span>)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">AZ-900</span>Azure Fundamentals(推奨される事前知識)</span>
+    </div>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>関連トピック</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">Azure CLI / PowerShell</div><div class="d">自動化・スクリプティングの実務経験が前提とされ、ハンズオン全体で使用</div></div>
+      <div class="topic-card"><div class="t">Bicep / ARMテンプレート</div><div class="d">IaC(Infrastructure as Code)の中核スキル。解釈・修正・変換すべてが出題対象</div></div>
+      <div class="topic-card"><div class="t">Azure Resource Manager(ARM)</div><div class="d">リソースグループ・サブスクリプション・管理グループ・ロック・タグの基盤概念</div></div>
+      <div class="topic-card"><div class="t">Microsoft Entra ID</div><div class="d">ID管理の中心。RBAC・SSPR・外部ユーザーが直接の出題対象</div></div>
+      <div class="topic-card"><div class="t">Azure Monitor</div><div class="d">メトリクス・ログクエリ(KQL)・アラートルールが「監視と保守」ドメインで直接出題</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="external">
+    <h2>外部の無料学習リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label">John Savill's Technical Training「AZ-104 Study Cram v2」</span><span class="desc">YouTubeの無料対策動画(約4時間)。チャンネル内で検索を推奨</span></li>
+      <li><span class="label">Microsoft Learnサンドボックス</span><span class="desc">各モジュールに組み込みの無料Azureサンドボックス演習</span></li>
+      <li><span class="label"><a href="https://azure.microsoft.com/pricing/purchase-options/azure-account?cid=msft_learn" target="_blank" rel="noopener">Azure無料アカウント</a></span><span class="desc">実機演習用</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>2026年の更新情報</h2>
+    <div class="callout">
+      <b>2026年4月17日改訂は軽微な修正のみ。</b>
+      公式スタディガイドの変更履歴では、5ドメイン全体で「Minor」または「変更なし」に分類されており、大きな構造変更はない。
+      学習パス自体も2026年6月23日付で更新されており、出題範囲との整合性が取れている。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft Learn公式認定資格ページ(learn.microsoft.com/credentials/certifications/azure-administrator)および
+      公式スタディガイド(aka.ms/AZ104-StudyGuide)を一次情報として2026年7月14日時点で作成。受験費用・AZ-305/AZ-400の前提関係の
+      一部は公式ページでの直接確認ができておらず「未確認」タグを付記した。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

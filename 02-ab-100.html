@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-100 学習ガイド | Agentic AI Business Solutions Architect</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#bda3f7; --accent-soft:#2c2350; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#bda3f7; --accent-soft:#2c2350; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  h3 { font-size: 15px; margin: 22px 0 8px; font-weight:700; color: var(--ink); }
+  h3:first-child { margin-top: 4px; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .domain { margin-bottom: 26px; background: var(--surface); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .domain-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .domain-head .name { font-weight:700; font-size: 14.5px; }
+  .domain-head .weight { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; }
+  .bar { height:6px; border-radius:100px; background: var(--bar-bg); overflow:hidden; margin-bottom:14px; }
+  .bar > span { display:block; height:100%; background: var(--accent); border-radius:100px; }
+  .domain h4 { font-size:13px; margin:14px 0 6px; color: var(--ink); font-weight:700; }
+  .domain h4:first-of-type { margin-top: 4px; }
+  .domain ul { margin:0; padding-left:18px; font-size:13.5px; color: var(--ink-soft); }
+  .domain li { margin-bottom: 3px; }
+
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .prereq-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 8px; margin: 0 0 4px; }
+  .prereq-item {
+    background: var(--surface-2); border:1px solid var(--line); border-radius:8px; padding:9px 13px;
+    font-size:12.5px; color: var(--ink-soft);
+  }
+  .prereq-item b { color: var(--ink); }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card, span.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  .related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 02</span>
+      <span class="eyebrow">AI上級 / ソリューションアーキテクト</span>
+    </div>
+    <h1>AB-100: Agentic AI Business Solutions Architect</h1>
+    <p class="lede">
+      Copilot Studio・Microsoft Foundry・Dynamics 365・Power Platformを横断してエージェント駆動型のビジネスソリューションを
+      設計する上級アーキテクト資格。<b>受験には14件のAssociate級資格のいずれか1つ以上の保有が必須</b>。
+      Plan → Design → Deployの3段階で、責任あるAI・セキュリティ・ALM(アプリケーションライフサイクル管理)まで幅広く問われる。
+    </p>
+    <div class="meta-row">
+      <span>レベル <b>Advanced(バッジはExpert相当)</b></span>
+      <span>ロール <b>Solution Architect</b></span>
+      <span>更新予定 <b>2026-07-22(英語版)</b></span>
+      <span>更新頻度 <b>12か月ごと・オンライン再評価で無料更新</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#prereq">前提資格</a>
+    <a href="#logistics">試験概要</a>
+    <a href="#skills">出題範囲</a>
+    <a href="#paths">学習パス</a>
+    <a href="#resources">公式リソース</a>
+    <a href="#related">関連資格</a>
+    <a href="#topics">関連トピック</a>
+    <a href="#notes">2026年の更新情報</a>
+  </nav>
+
+  <section class="block" id="prereq">
+    <h2>受験に必要な前提資格(いずれか1つ以上)</h2>
+    <p>AB-100は単独では受験できず、以下14件のAssociate級資格のうち少なくとも1つを保有している必要がある。</p>
+    <div class="prereq-grid">
+      <div class="prereq-item"><b>Azure AI Apps and Agents Developer Associate</b>(AI-103・beta)</div>
+      <div class="prereq-item"><b>Dynamics 365 Business Central Developer Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Business Central Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Customer Experience Analyst Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Customer Service Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Field Service Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Finance Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365 Supply Chain Management Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Dynamics 365: Finance and Operations Apps Developer Associate</b></div>
+      <div class="prereq-item"><b>Power Platform Functional Consultant Associate</b></div>
+      <div class="prereq-item"><b>Power Platform Developer Associate</b></div>
+      <div class="prereq-item"><b>Power Automate RPA Developer Associate</b></div>
+      <div class="prereq-item"><b>Azure AI Engineer Associate</b>(AI-102・終了済だが保有者は対象)</div>
+      <div class="prereq-item"><b>AI Agent Builder Associate</b>(AB-620・beta)</div>
+    </div>
+    <p style="font-size:12.5px;">2025年11月の発表時点では「11件のリスト」と説明されていたが、現在の公式ページでは14件に増加している(AI-103・AB-620の追加が要因とみられる)。</p>
+  </section>
+
+  <section class="block" id="logistics">
+    <h2>試験概要</h2>
+    <table class="info-table">
+      <tr><td>試験コード</td><td class="mono">AB-100</td></tr>
+      <tr><td>試験時間</td><td>100分</td></tr>
+      <tr><td>合格ライン</td><td>1000点満点中700点</td></tr>
+      <tr><td>出題形式</td><td>選択式・シナリオ型問題(third-party推定 40〜60問) <span class="tag unconf">未確認</span></td></tr>
+      <tr><td>受験方法</td><td>Pearson VUE(オンライン監督/テストセンター)、インタラクティブな出題を含む場合あり</td></tr>
+      <tr><td>試験言語</td><td>現在は英語のみ</td></tr>
+      <tr><td>受験費用</td><td>目安 $165 USD(Advanced/Expert水準) <span class="tag unconf">公式ページに明記なし</span></td></tr>
+      <tr><td>更新頻度</td><td>12か月ごと、Microsoft Learn上のオンライン評価で無料更新</td></tr>
+      <tr><td>再受験</td><td>不合格から24時間後に再受験可</td></tr>
+      <tr><td>β版履歴</td><td>2025年11月にβ開始、先着300名は80%オフ(既に終了)。GA時期は未確定 <span class="tag unconf">未確認</span></td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="skills">
+    <h2>出題範囲(スキル項目・2026-07-22改訂版)</h2>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">1. AI駆動型ビジネスソリューションの計画</span><span class="weight">25–30%</span></div>
+      <div class="bar"><span style="width:27%"></span></div>
+      <h4>要件分析</h4>
+      <ul>
+        <li>タスク自動化・データ分析・意思決定におけるエージェント活用の評価</li>
+        <li>グラウンディング用データのレビュー(正確性・関連性・鮮度・クリーンさ・可用性)</li>
+      </ul>
+      <h4>AI戦略の全体設計</h4>
+      <ul>
+        <li>Azure向けCloud Adoption FrameworkのAI導入プロセスの適用</li>
+        <li>M365 Copilot・Copilot Studio・Microsoft Foundryを用いたマルチエージェントソリューション設計</li>
+        <li>プレビルドエージェントのユースケース開発、生成AI/ナレッジソースの利用判断</li>
+        <li>カスタムエージェント構築 vs M365 Copilot拡張の判断基準、プロンプトライブラリの指針策定</li>
+        <li>Microsoft AI Center of Excellenceの要素を含めた設計</li>
+      </ul>
+      <h4>コストと効果の評価</h4>
+      <ul>
+        <li>ROI基準の選定(総保有コストを含む)、Build/Buy/Extendの判断</li>
+        <li>モデルルーター実装によるリクエストの最適モデルへのルーティング</li>
+      </ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">2. AI駆動型ビジネスソリューションの設計</span><span class="weight">25–30%</span></div>
+      <div class="bar"><span style="width:27%"></span></div>
+      <h4>AI・エージェントの設計</h4>
+      <ul>
+        <li>D365各アプリ向けCopilotのカスタマイズ・コネクタ設計、Contact Centerチャネルとのエージェント統合</li>
+        <li>タスクエージェント/自律エージェント/プロンプト応答エージェントの設計</li>
+        <li>Copilot Studioでのトピック設計(フォールバックを含む)、プロンプトアクション設計</li>
+        <li>標準NLP・会話型言語理解・生成AIオーケストレーションの使い分け判断</li>
+      </ul>
+      <h4>拡張性の設計</h4>
+      <ul>
+        <li>Microsoft Foundryでのカスタムモデルを用いたAIソリューション設計</li>
+        <li>Model Context Protocol(MCP)によるCopilot Studioでのエージェント拡張性設計</li>
+        <li>Computer Useを用いたアプリ/Webタスク自動化エージェントの設計</li>
+        <li>Teams・SharePoint内でのエージェント活用によるソリューション最適化</li>
+      </ul>
+      <h4>プレビルドエージェント・アプリの構成オーケストレーション</h4>
+      <ul>
+        <li>D365 Finance/Supply Chain・Customer Experience/Service向けAI機能のオーケストレーション</li>
+        <li>M365 Copilot for Sales/Serviceの構成、Power Platform AI機能の提案</li>
+      </ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">3. AI駆動型ビジネスソリューションの展開</span><span class="weight">40–45%(最大配点)</span></div>
+      <div class="bar"><span style="width:42%"></span></div>
+      <h4>分析・監視・チューニング</h4>
+      <ul>
+        <li>エージェント監視のプロセス/ツールの提案、利用状況・フィードバックの分析</li>
+        <li>AIベースツールによる問題特定とチューニング、テレメトリデータの解釈</li>
+      </ul>
+      <h4>テスト管理</h4>
+      <ul>
+        <li>エージェントのテストプロセス・指標の提案、カスタムAIモデルの検証基準策定</li>
+        <li>複数D365アプリにまたがるエンドツーエンドのテストシナリオ設計</li>
+      </ul>
+      <h4>ALM(アプリケーションライフサイクル管理)の設計</h4>
+      <ul>
+        <li>AIモデル/エージェント用データのALM、Copilot Studioエージェント・コネクタ・アクションのALM</li>
+        <li>Microsoft Foundry Agents serviceのALM、カスタムAIモデルのALM</li>
+      </ul>
+      <h4>責任あるAI・セキュリティ・ガバナンス・リスク管理・コンプライアンス</h4>
+      <ul>
+        <li>エージェントのセキュリティ/ガバナンス設計、モデルセキュリティ設計</li>
+        <li>プロンプト操作を含む脆弱性の分析と緩和策、責任あるAI原則への準拠レビュー</li>
+        <li>データ所在地・移動のコンプライアンス検証、グラウンディングデータへのアクセス制御設計</li>
+        <li>モデル・データ変更の監査証跡設計</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>Microsoft Learn 学習パス</h2>
+    <p>
+      講座 <b>AB-100T00-A「Architecting agentic AI business solutions」</b>(Advancedレベル・3日間)が中心。
+      試験対策specificではなく、アーキテクチャ設計の判断力そのものを養う内容として提供されている。
+    </p>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/training/courses/ab-100t00" target="_blank" rel="noopener">AB-100T00-A 講座ページ</a></span><span class="desc">日本語を含む多言語で提供</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/training/modules/architect-power-virtual-agents/" target="_blank" rel="noopener">Solution architect series: Explore Microsoft Copilot Studio</a></span><span class="desc">関連する自己学習モジュール</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>公式リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/credentials/certifications/agentic-ai-business-solutions-architect/" target="_blank" rel="noopener">認定資格公式ページ</a></span><span class="desc">概要・前提資格一覧・受験リンク</span></li>
+      <li><span class="label"><a href="https://aka.ms/AB100-StudyGuide" target="_blank" rel="noopener">公式スタディガイド(aka.ms/AB100-StudyGuide)</a></span><span class="desc">出題範囲の詳細・変更履歴</span></li>
+      <li><span class="label">練習アセスメント</span><span class="desc">認定資格公式ページ内「Take the practice assessment」から利用</span></li>
+      <li><span class="label"><a href="https://go.microsoft.com/fwlink/?linkid=2226877" target="_blank" rel="noopener">試験サンドボックス</a></span><span class="desc">出題形式の事前体験</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/azure/ai-foundry/" target="_blank" rel="noopener">Microsoft Foundryドキュメント</a></span><span class="desc">スタディガイド内の参照資料</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/microsoft-copilot-studio/" target="_blank" rel="noopener">Copilot Studioドキュメント</a></span><span class="desc">同上</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/power-platform/" target="_blank" rel="noopener">Power Platformドキュメント</a></span><span class="desc">同上</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="related">
+    <h2>関連資格</h2>
+    <div class="related-grid">
+      <a class="related-card" href="./01-ab-900.html"><span class="code">AB-900</span>Copilot and Agent Administration Fundamentals</a>
+      <span class="related-card" style="opacity:.7"><span class="code">AB-620</span>AI Agent Builder Associate(前提資格候補・beta)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">AI-103</span>Azure AI Apps and Agents Developer Associate(前提資格候補)</span>
+    </div>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>関連トピック(出題範囲外だが理解しておくべき背景知識)</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">Microsoft Foundry(旧Azure AI Foundry)</div><div class="d">モデル・エージェント構築の統合基盤。「Foundry Tools」「Foundry Models」が全ドメインで頻出</div></div>
+      <div class="topic-card"><div class="t">Copilot Studio</div><div class="d">ローコードのエージェント構築ツール。出題範囲で最も参照頻度の高い製品</div></div>
+      <div class="topic-card"><div class="t">Dynamics 365各ワークロード</div><div class="d">Sales・Customer Service・Field Service・Finance・Supply Chain Managementごとに個別のCopilot設計・ALMが問われる</div></div>
+      <div class="topic-card"><div class="t">Power Platform Well-Architected Framework</div><div class="d">インテリジェントなアプリワークロードへの適用が明示的な出題対象</div></div>
+      <div class="topic-card"><div class="t">Agent2Agent(A2A)プロトコル</div><div class="d">異なるベンダー間でのエージェント相互運用のためのオープン標準。Linux Foundationに寄贈されMicrosoftも支援</div></div>
+      <div class="topic-card"><div class="t">Model Context Protocol(MCP)</div><div class="d">AIモデル/エージェントを外部ツール・データに接続するオープン標準。Copilot Studioでの拡張性設計に直結</div></div>
+      <div class="topic-card"><div class="t">責任あるAI(Responsible AI)</div><div class="d">配点最大のDeployドメインに含まれる独立した出題グループ。プロンプト操作対策・監査証跡設計まで含む</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>2026年の更新情報</h2>
+    <div class="callout warn">
+      <b>英語版の内容更新: 2026年7月22日予定。</b>
+      スタディガイドの変更履歴では「対象者プロフィール」「AI・エージェントの設計」「ALMプロセスの設計」の3項目のみが
+      「Minor」な修正対象とされており、Plan/Design/Deployの全体構成・配点自体に大きな変更はない。
+    </div>
+    <div class="callout">
+      <b>前提資格リストの拡大。</b>
+      2025年11月の発表時点では前提資格が「11件」とされていたが、現在の公式ページでは14件に拡大している。
+      AI-103(beta)やAB-620(beta)など新設resicertが追加されたためとみられる。前提資格の選択肢は今後も変動する可能性があるため、
+      受験計画時は必ず最新の公式ページを確認すること。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft Learn公式認定資格ページ(learn.microsoft.com/credentials/certifications/agentic-ai-business-solutions-architect)
+      および公式スタディガイド(aka.ms/AB100-StudyGuide)を一次情報として2026年7月14日時点で作成。出題形式・費用など公式ページに
+      明記のない項目は「未確認」タグを付記した第三者情報源からの参考値。受験直前は必ず公式ページで最終確認すること。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

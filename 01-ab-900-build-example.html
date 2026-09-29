@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-900 構築事例 | サンライズ空調メンテナンスのCopilotガバナンス実装</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb;
+    --code-bg: #1c1f2b; --code-ink: #dbe1f0; --code-accent: #9db4ff;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --step-num-bg: #6a3fc2;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#bda3f7; --accent-soft:#2c2350;
+      --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --step-num-bg:#bda3f7;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#bda3f7; --accent-soft:#2c2350;
+    --code-bg:#0b0e17; --code-ink:#d8dff0; --code-accent:#9db4ff;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --step-num-bg:#bda3f7;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.7; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; }
+  a { color: var(--accent); }
+  .page { max-width: 920px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; display:flex; gap:14px; flex-wrap:wrap; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(23px,3.4vw,30px); line-height:1.3; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+
+  h2 { font-size: 20px; margin: 0 0 6px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  .sec-desc { color: var(--ink-faint); font-size:13px; margin: 0 0 18px; }
+  section.block { margin-bottom: 46px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* Company profile card */
+  .profile-card {
+    background: var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px;
+    box-shadow: var(--shadow); margin-bottom: 40px;
+  }
+  .profile-card .p-title { font-weight:700; font-size:15px; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+  .profile-grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 12px 20px; }
+  .profile-item { font-size:13px; }
+  .profile-item .k { color: var(--ink-faint); display:block; margin-bottom:2px; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
+  .profile-item .v { color: var(--ink); font-weight:600; }
+
+  /* mapping table */
+  table.map-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  table.map-table th { background: var(--surface-2); text-align:left; font-size:11.5px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); padding:10px 14px; border-bottom:1px solid var(--line); }
+  table.map-table td { padding: 11px 14px; font-size:13px; border-bottom:1px solid var(--line-soft); vertical-align:top; color: var(--ink-soft); }
+  table.map-table tr:last-child td { border-bottom:none; }
+  table.map-table td.skill { color: var(--ink); font-weight:600; width:30%; }
+
+  /* Steps */
+  .phase { margin-bottom: 34px; }
+  .phase-head { display:flex; align-items:center; gap:12px; margin-bottom: 14px; }
+  .phase-num {
+    width:30px; height:30px; border-radius:50%; background: var(--step-num-bg); color:#fff;
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:13px; flex-shrink:0;
+  }
+  .phase-title { font-size:16px; font-weight:700; }
+  .phase-sub { font-size:12.5px; color:var(--ink-faint); margin-left:42px; margin-top:-10px; margin-bottom:14px; }
+
+  .step {
+    background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px;
+    margin-bottom: 12px; box-shadow: var(--shadow);
+  }
+  .step .step-title { font-weight:700; font-size:13.5px; margin-bottom:8px; display:flex; justify-content:space-between; gap:10px;flex-wrap:wrap; }
+  .step .step-title .skill-tag {
+    font-size:10.5px; font-weight:700; color: var(--accent); background: var(--accent-soft);
+    padding:2px 9px; border-radius:100px; white-space:nowrap;
+  }
+  .step ol, .step ul { margin: 0; padding-left: 20px; font-size: 13.5px; color: var(--ink-soft); }
+  .step li { margin-bottom: 5px; }
+  .step p.note { font-size:12.5px; color: var(--ink-faint); margin: 8px 0 0; }
+
+  pre.code-block {
+    background: var(--code-bg); color: var(--code-ink); border-radius: 10px; padding: 14px 16px;
+    overflow-x: auto; font-size: 12.5px; line-height:1.6; margin: 10px 0 0;
+    font-family:"Cascadia Code","Consolas",ui-monospace,monospace;
+  }
+  pre.code-block .cmt { color: #8992ab; }
+  .code-label {
+    font-size: 10.5px; text-transform:uppercase; letter-spacing:.06em; color: var(--code-accent);
+    font-weight:700; margin: 10px 0 -4px; display:block;
+  }
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 18px 0 0;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+  .callout.ok { border-left-color: var(--ok-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb">
+    <a href="./index.html">← 学習ガイド一覧</a>
+    <a href="./01-ab-900.html">AB-900 学習ガイド(出題範囲版)</a>
+  </div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">構築事例で学ぶ AB-900</span>
+      <span class="eyebrow">Copilot / エージェント管理</span>
+    </div>
+    <h1>サンライズ空調メンテナンス社の Copilot ガバナンス基盤構築</h1>
+    <p class="lede">
+      AB-900の出題範囲(M365中核機能の識別、データ保護・ガバナンス、Copilot/エージェントの基本管理)を、架空の上場企業
+      「サンライズ空調メンテナンス株式会社」が全社員へCopilotを展開する際に実際に行った設定作業として、具体的な管理者操作手順で解説する。
+    </p>
+  </header>
+
+  <nav class="toc">
+    <a href="#profile">企業プロフィール</a>
+    <a href="#mapping">出題範囲との対応</a>
+    <a href="#phase1">Phase1: 中核オブジェクト整備</a>
+    <a href="#phase2">Phase2: データ保護・ガバナンス</a>
+    <a href="#phase3">Phase3: Copilot/エージェント管理</a>
+    <a href="#retro">振り返り</a>
+  </nav>
+
+  <div class="profile-card" id="profile">
+    <div class="p-title">🏢 企業プロフィール(架空・想定シナリオ)</div>
+    <div class="profile-grid">
+      <div class="profile-item"><span class="k">社名</span><span class="v">サンライズ空調メンテナンス株式会社</span></div>
+      <div class="profile-item"><span class="k">業種</span><span class="v">空調設備メンテナンス・保守</span></div>
+      <div class="profile-item"><span class="k">規模</span><span class="v">従業員1,000名 / 全国50拠点</span></div>
+      <div class="profile-item"><span class="k">上場区分</span><span class="v">東証プライム上場</span></div>
+      <div class="profile-item"><span class="k">IT部門体制</span><span class="v">情報システム部 12名(うちM365管理者3名)</span></div>
+      <div class="profile-item"><span class="k">導入背景</span><span class="v">M365 Copilotを全社導入、Copilot Studioで工事案件登録エージェントを内製</span></div>
+    </div>
+  </div>
+
+  <section class="block" id="mapping">
+    <h2>出題範囲との対応</h2>
+    <p class="sec-desc">この構築事例の各フェーズが、AB-900のどのスキル項目に対応するかを示す。</p>
+    <table class="map-table">
+      <tr><th>AB-900スキル項目</th><th>本事例での実装内容</th></tr>
+      <tr><td class="skill">1. 中核機能とオブジェクトの識別</td><td>Phase1: ライセンス設計、Entra ID・SharePoint・Teams管理センターでの組織設定、RBAC・PIM構成</td></tr>
+      <tr><td class="skill">2. データ保護・ガバナンス</td><td>Phase2: Purview機密ラベル設計、DLPポリシー、DSPM for AIによるCopilot利用のリスク検知、SharePointオーバーシェアリング対策</td></tr>
+      <tr><td class="skill">3. Copilot/エージェントの基本管理</td><td>Phase3: ライセンス割り当て、利用状況監視、工事案件登録エージェントの承認・監視フロー</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="phase1">
+    <div class="phase-head"><span class="phase-num">1</span><span class="phase-title">中核オブジェクトとセキュリティ基盤の整備</span></div>
+    <p class="phase-sub">全社Copilot展開前の土台づくり。1,000名規模での安全なID・アクセス基盤を構築する。</p>
+
+    <div class="step">
+      <div class="step-title">1-1. ライセンス設計とグループベースのライセンス割り当て <span class="skill-tag">1a</span></div>
+      <ol>
+        <li>Microsoft Entra管理センターで、部門ごとの動的グループを作成(例: 「工事部門」「経理部門」「経営層」)</li>
+        <li>各グループにCopilotライセンス(月額固定/従量課金)をグループベース割り当てで適用し、個別付与の運用負荷を排除</li>
+        <li>M365管理センターの「アクティブなユーザー」で、部門別ライセンス消費状況を可視化するレポートビューを設定</li>
+      </ol>
+      <span class="code-label">PowerShell(動的グループ作成例)</span>
+      <pre class="code-block"><span class="cmt"># 工事部門の動的セキュリティグループを作成し、Copilotライセンスの割り当て単位とする</span>
+New-MgGroup -DisplayName "GRP-Copilot-工事部門" `
+  -MailEnabled:$false -MailNickname "copilot-koji" -SecurityEnabled `
+  -GroupTypes @("DynamicMembership") `
+  -MembershipRule "(user.department -eq \"工事部門\")" `
+  -MembershipRuleProcessingState "On"</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-2. 特権ID管理(PIM)による管理者ロールの時限化 <span class="skill-tag">1c</span></div>
+      <ol>
+        <li>グローバル管理者・Copilot管理者ロールを常時付与から「PIMによる時限昇格(最大8時間)」に切り替え</li>
+        <li>昇格時にはMFA + 承認者(情シス部長)の承認を必須化</li>
+        <li>Entra IDの「Identity Secure Score」を月次でレビューし、90点以上を維持目標に設定</li>
+      </ol>
+      <p class="note">出題範囲「PIMの役割」「Identity Secure Scoreの解釈」に直接対応する運用設計。</p>
+    </div>
+
+    <div class="step">
+      <div class="step-title">1-3. SharePoint・Teams管理センターでの組織設定 <span class="skill-tag">1a</span></div>
+      <ol>
+        <li>SharePoint管理センターで、外部共有を「既存の外部ユーザーのみ」に制限し、全社ポータル用サイトのみ組織全体共有を許可</li>
+        <li>Teams管理センターで、ゲストアクセスポリシーとメッセージング/会議ポリシーを拠点別(本社/50拠点)に分離</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="phase2">
+    <div class="phase-head"><span class="phase-num">2</span><span class="phase-title">Purviewによるデータ保護・ガバナンス実装</span></div>
+    <p class="phase-sub">Copilotが機密情報(取引先の設備図面・契約情報)を誤って参照・生成しないための統制。</p>
+
+    <div class="step">
+      <div class="step-title">2-1. 機密ラベルの設計と自動適用ポリシー <span class="skill-tag">2a</span></div>
+      <ol>
+        <li>Purview Information Protectionで4段階のラベルを設計: 「公開」「社内限定」「取引先契約情報(機密)」「設備図面(高機密)」</li>
+        <li>「取引先契約情報」ラベルは、契約書テンプレート(Word)に既定ラベルとして組み込み、SharePointライブラリ単位で自動適用</li>
+        <li>「高機密」ラベルを持つファイルはCopilotのグラウンディング対象から除外する設定を有効化</li>
+      </ol>
+      <span class="code-label">機密ラベルとCopilot除外設定のイメージ(概念フロー)</span>
+      <pre class="code-block"><span class="cmt">// Purview管理センター > 情報保護 > ラベル ポリシー</span>
+ラベル: 設備図面(高機密)
+  適用範囲: SharePoint サイト "工事図面ライブラリ"
+  自動適用条件: ファイル内に "図面番号:" パターンを検知
+  Copilotとの連携: [x] このラベルのコンテンツをCopilotのグラウンディングから除外</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-2. DLPポリシーによる漏えい防止 <span class="skill-tag">2c</span></div>
+      <ol>
+        <li>Purview DLPで「取引先契約情報」ラベル付きファイルの社外メール添付・外部共有をブロックするポリシーを作成</li>
+        <li>Copilotのプロンプト/応答に契約書番号パターン(正規表現)が含まれる場合、監査ログに記録するポリシーを追加</li>
+        <li>DLPアラートをTeamsチャネル「情シス-セキュリティ通知」に自動転送</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-3. DSPM for AIによるCopilot利用状況の可視化 <span class="skill-tag">2c</span></div>
+      <ol>
+        <li>Purview DSPM for AIダッシュボードを有効化し、Copilotが参照した機密ラベル付きファイルの傾向を週次レビュー</li>
+        <li>異常なプロンプトパターン(大量の顧客情報一括抽出の試みなど)をInsider Risk Managementのポリシーで検知</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">2-4. SharePointのオーバーシェアリング対策 <span class="skill-tag">2d</span></div>
+      <ol>
+        <li>SharePoint Advanced Managementの「データアクセスガバナンスレポート」を実行し、「組織全体」共有になっているサイトを洗い出し</li>
+        <li>該当サイトのうち業務上不要なものを「特定ユーザーのみ」に是正</li>
+        <li>制限付きアクセスコントロール(Restricted Access Control)を、人事・経理部門のサイトに適用</li>
+      </ol>
+      <div class="callout warn"><b>実務上の注意。</b>オーバーシェアリングが放置されたままCopilotを全社展開すると、意図せず他部門の
+      機密情報が回答に含まれるリスクがある。Phase2の是正はCopilot展開前に完了させる必要がある。</div>
+    </div>
+  </section>
+
+  <section class="block" id="phase3">
+    <div class="phase-head"><span class="phase-num">3</span><span class="phase-title">Copilot・エージェントの基本運用管理</span></div>
+    <p class="phase-sub">全社展開後の日常運用と、Copilot Studioで内製した「工事案件登録エージェント」の管理。</p>
+
+    <div class="step">
+      <div class="step-title">3-1. Copilot利用状況の監視とライセンス最適化 <span class="skill-tag">3b</span></div>
+      <ol>
+        <li>M365管理センターのCopilot Analyticsで、部門別のアクティブ利用率を月次レビュー</li>
+        <li>利用率が低い部門(3か月連続10%未満)にはトレーニング再受講を促し、ライセンス再配分を検討</li>
+        <li>プロンプトライブラリ機能で、「点検報告書の要約」「見積書のドラフト作成」など定型業務のプロンプトをチーム単位で共有</li>
+      </ol>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-2. 工事案件登録エージェントの承認・監視フロー <span class="skill-tag">3c</span></div>
+      <ol>
+        <li>Copilot Studioで作成された「工事案件登録エージェント」を、M365管理センターのエージェント承認プロセスに登録</li>
+        <li>情シス部が承認前レビューを実施(アクセス範囲・データソース・実行アクション権限を確認)</li>
+        <li>承認後、Power Platform管理センターでエージェントの利用状況・稼働ログ・ライフサイクル(更新/廃止)を継続監視</li>
+        <li>エージェントへのユーザーアクセスを「工事部門」動的グループに限定し、他部門からの誤利用を防止</li>
+      </ol>
+      <span class="code-label">エージェント承認時のチェック項目(運用テンプレート)</span>
+      <pre class="code-block"><span class="cmt">□ アクセス可能なデータソースは業務範囲内に限定されているか
+□ 実行可能なアクション(レコード作成・更新)に承認フローが組み込まれているか
+□ エラー時のフォールバック応答が設定されているか
+□ 利用ログがPower Platform管理センターで追跡可能か
+□ 責任あるAI原則(不適切出力の防止策)に準拠しているか</pre>
+    </div>
+
+    <div class="step">
+      <div class="step-title">3-3. Researcher / Analystエージェントの業務活用設計</div>
+      <ol>
+        <li>経営企画部門向けに、Analystエージェントを月次の設備稼働データ分析レポート作成に活用する運用を設計</li>
+        <li>技術文書調査業務にResearcherエージェントを試験導入し、活用ガイドラインを整備</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="retro">
+    <h2>振り返り: この構築事例から学べること</h2>
+    <div class="callout ok">
+      <b>AB-900の出題範囲は「概念の理解」中心だが、実務では「順序」が重要。</b>
+      サンライズ空調メンテナンス社の事例が示す通り、Phase1(ID・アクセス基盤)→Phase2(データ保護・ガバナンス)→
+      Phase3(Copilot/エージェント展開)の順で整備しないと、ガバナンス未整備のままCopilotが機密情報にアクセスするリスクが生じる。
+      試験対策としても、この「土台→統制→展開」の順序で各スキル項目を関連付けて覚えると理解が定着しやすい。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページの企業・数値・設定例はすべて説明目的の架空シナリオであり、実在の企業とは関係がない。コマンド例は概念理解のための
+      簡略化されたサンプルであり、実際の本番環境への適用前には必ずMicrosoft公式ドキュメントで正確な構文・パラメーターを確認すること。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

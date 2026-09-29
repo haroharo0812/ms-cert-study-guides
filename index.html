@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Microsoft資格 学習ガイド一覧 | AI・C#・Azure</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #e3e9fb;
+    --tier1-bg: #fbeedd; --tier1-fg: #ab6412;
+    --tier2-bg: #edeef1; --tier2-fg: #767d8a;
+    --cat-ai-bg: #ece4fb; --cat-ai-fg: #6a3fc2;
+    --cat-cs-bg: #dff3f0; --cat-cs-fg: #0d7d6d;
+    --cat-az-bg: #dce7fb; --cat-az-fg: #2a4fc2;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#212c4c;
+      --tier1-bg:#3a2a12; --tier1-fg:#f0ac57;
+      --tier2-bg:#232838; --tier2-fg:#8991a4;
+      --cat-ai-bg:#2c2350; --cat-ai-fg:#bda3f7;
+      --cat-cs-bg:#103631; --cat-cs-fg:#5fd6c4;
+      --cat-az-bg:#1c2c50; --cat-az-fg:#8fabff;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#212c4c;
+    --tier1-bg:#3a2a12; --tier1-fg:#f0ac57;
+    --tier2-bg:#232838; --tier2-fg:#8991a4;
+    --cat-ai-bg:#2c2350; --cat-ai-fg:#bda3f7;
+    --cat-cs-bg:#103631; --cat-cs-fg:#5fd6c4;
+    --cat-az-bg:#1c2c50; --cat-az-fg:#8fabff;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #e3e9fb;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family: "Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 980px; margin: 0 auto; padding: 0 28px 96px; }
+  header.hero { padding: 56px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+  .eyebrow {
+    display: inline-flex; gap: 8px; font-family: "Cascadia Code","Consolas",ui-monospace,monospace;
+    font-size: 12.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent);
+    background: var(--accent-soft); padding: 5px 11px; border-radius: 100px; margin-bottom: 18px;
+  }
+  h1 { font-size: clamp(26px,4vw,36px); line-height: 1.2; margin: 0 0 12px; letter-spacing: -.01em; text-wrap: balance; font-weight: 640; }
+  .lede { color: var(--ink-soft); font-size: 16px; max-width: 66ch; margin: 0 0 20px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:10px 26px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2.tier-title { font-size: 19px; margin: 0 0 4px; font-weight: 660; }
+  .tier-desc { color: var(--ink-soft); font-size: 13.5px; margin: 0 0 18px; }
+  section.tier { margin-bottom: 48px; }
+  .tier-badge {
+    display:inline-block; font-size:11.5px; font-weight:700; padding:4px 11px; border-radius:100px;
+    margin-bottom: 10px;
+  }
+  .tier-badge.t1 { background: var(--tier1-bg); color: var(--tier1-fg); }
+  .tier-badge.t2 { background: var(--tier2-bg); color: var(--tier2-fg); }
+
+  .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr)); gap: 14px; }
+  a.card {
+    display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; text-decoration: none; color: var(--ink); box-shadow: var(--shadow);
+    transition: transform .12s ease, border-color .12s ease;
+    position: relative;
+  }
+  a.card:hover { border-color: var(--accent); transform: translateY(-1px); }
+  a.card .rank { position:absolute; top:14px; right:16px; font-family:"Cascadia Code",monospace; font-size:12px; color: var(--ink-faint); }
+  a.card .cat-pill { display:inline-block; font-size:11px; font-weight:700; padding:3px 9px; border-radius:100px; margin-bottom:10px; }
+  a.card .cat-pill.ai { background: var(--cat-ai-bg); color: var(--cat-ai-fg); }
+  a.card .cat-pill.cs { background: var(--cat-cs-bg); color: var(--cat-cs-fg); }
+  a.card .cat-pill.az { background: var(--cat-az-bg); color: var(--cat-az-fg); }
+  a.card .code { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; display:block; margin-bottom:4px; }
+  a.card .title { font-size: 15.5px; font-weight: 650; display:block; margin-bottom: 6px; line-height:1.4; }
+  a.card .sub { font-size: 12.5px; color: var(--ink-faint); }
+
+  .placeholder-list { list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px; }
+  .placeholder-list li {
+    background: var(--surface-2); border:1px solid var(--line); border-radius:100px;
+    padding:6px 13px; font-size:13px; color: var(--ink-soft); font-family:"Cascadia Code",monospace;
+  }
+  .callout {
+    background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--accent);
+    border-radius: 8px; padding: 14px 18px; font-size: 13.5px; color: var(--ink-soft); margin: 0 0 34px;
+  }
+  .callout b { color: var(--ink); }
+  footer { border-top: 1px solid var(--line); padding-top: 22px; margin-top: 30px; color: var(--ink-faint); font-size: 12.5px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <header class="hero">
+    <span class="eyebrow">MICROSOFT CERTIFICATION STUDY GUIDES</span>
+    <h1>Microsoft資格 学習ガイド ハブ</h1>
+    <p class="lede">
+      AI・C#/.NET・Azure関連の資格を試験ごとに深掘りした学習ガイド集。各カードから、出題範囲・学習パス・公式リンク・関連トピックまで
+      網羅した個別ページに移動できます。まずは第1優先グループ(同時並行で必須)から着手してください。
+    </p>
+    <div class="meta-row">
+      <span>作成基準日 <b>2026-07-14</b></span>
+      <span>情報源 <b>Microsoft Learn公式ページ + 公式スタディガイド</b></span>
+      <span>ファイル形式 <b>HTML(ローカル閲覧・相互リンク)</b></span>
+    </div>
+  </header>
+
+  <div class="callout">
+    <b>使い方。</b> このindexと同じフォルダに各試験のHTMLファイルを保存しています。ブラウザでこのファイルを開いた状態でカードをクリックすると、
+    各試験の詳細ページに移動します(フォルダごと保管・共有してください)。第2・第3優先グループは今回未作成のファイルも含み、
+    プレースホルダーとして試験名のみ記載しています。状況に応じて追って同形式で作成します。
+  </div>
+
+  <section class="tier">
+    <span class="tier-badge t1">TIER 1 — 同時並行・必須</span>
+    <h2 class="tier-title">最優先5試験 + 無料入門コース</h2>
+    <p class="tier-desc">この6件を並行して学習を進める想定。上から優先順位順。</p>
+    <div class="card-grid">
+      <a class="card" href="./01-ab-900.html">
+        <span class="rank">01</span>
+        <span class="cat-pill ai">AI基礎/管理</span>
+        <span class="code mono">AB-900</span>
+        <span class="title">Copilot and Agent Administration Fundamentals</span>
+        <span class="sub">M365 Copilot・エージェントの管理者向け基礎資格</span>
+      </a>
+      <a class="card" href="./01-ab-900-build-example.html">
+        <span class="rank">01B</span>
+        <span class="cat-pill ai">構築事例</span>
+        <span class="code mono">AB-900</span>
+        <span class="title">構築事例: Copilotガバナンス基盤構築</span>
+        <span class="sub">サンライズ空調メンテナンス社の実装手順で解説</span>
+      </a>
+      <a class="card" href="./02-ab-100.html">
+        <span class="rank">02</span>
+        <span class="cat-pill ai">AI上級/建築</span>
+        <span class="code mono">AB-100</span>
+        <span class="title">Agentic AI Business Solutions Architect</span>
+        <span class="sub">要Associate資格。マルチエージェント設計の上級資格</span>
+      </a>
+      <a class="card" href="./02-ab-100-build-example.html">
+        <span class="rank">02B</span>
+        <span class="cat-pill ai">構築事例</span>
+        <span class="code mono">AB-100</span>
+        <span class="title">構築事例: マルチエージェント基盤設計</span>
+        <span class="sub">工事業務エージェント基盤の設計プロジェクトで解説</span>
+      </a>
+      <a class="card" href="./03-foundational-csharp.html">
+        <span class="rank">03</span>
+        <span class="cat-pill cs">C#入門・無料</span>
+        <span class="code mono">Foundational C#</span>
+        <span class="title">Foundational C# with Microsoft</span>
+        <span class="sub">freeCodeCamp提供。C#文法の入門(無料・試験コードなし)</span>
+      </a>
+      <a class="card" href="./03-foundational-csharp-build-example.html">
+        <span class="rank">03B</span>
+        <span class="cat-pill cs">構築事例</span>
+        <span class="code mono">Foundational C#</span>
+        <span class="title">構築事例: 新人研修「点検チェックツール」開発</span>
+        <span class="sub">Day1〜7で完成させるコンソールアプリ開発課題で解説</span>
+      </a>
+      <a class="card" href="./04-az-104.html">
+        <span class="rank">04</span>
+        <span class="cat-pill az">Azure Associate</span>
+        <span class="code mono">AZ-104</span>
+        <span class="title">Azure Administrator Associate</span>
+        <span class="sub">Azure管理者の中核資格。ID・ストレージ・VM・ネットワーク</span>
+      </a>
+      <a class="card" href="./04-az-104-build-example.html">
+        <span class="rank">04B</span>
+        <span class="cat-pill az">構築事例</span>
+        <span class="code mono">AZ-104</span>
+        <span class="title">構築事例: 基幹システムAzure移行</span>
+        <span class="sub">工事管理システムのAzure CLI/Bicep構築手順で解説</span>
+      </a>
+      <a class="card" href="./05-az-700.html">
+        <span class="rank">05</span>
+        <span class="cat-pill az">Azure Associate</span>
+        <span class="code mono">AZ-700</span>
+        <span class="title">Azure Network Engineer Associate</span>
+        <span class="sub">VNet・VPN・ExpressRoute・ロードバランサー等</span>
+      </a>
+      <a class="card" href="./05-az-700-build-example.html">
+        <span class="rank">05B</span>
+        <span class="cat-pill az">構築事例</span>
+        <span class="code mono">AZ-700</span>
+        <span class="title">構築事例: 全国50拠点ネットワーク統合</span>
+        <span class="sub">Virtual WANによるハブ&スポーク構築手順で解説</span>
+      </a>
+      <a class="card" href="./06-dp-300.html">
+        <span class="rank">06</span>
+        <span class="cat-pill az">Azure Associate</span>
+        <span class="code mono">DP-300</span>
+        <span class="title">Azure Database Administrator Associate</span>
+        <span class="sub">Azure SQL / SQL Serverの運用・HA/DR・性能監視</span>
+      </a>
+      <a class="card" href="./06-dp-300-build-example.html">
+        <span class="rank">06B</span>
+        <span class="cat-pill az">構築事例</span>
+        <span class="code mono">DP-300</span>
+        <span class="title">構築事例: 工事管理DBの運用基盤構築</span>
+        <span class="sub">Azure SQL Managed InstanceのT-SQL/CLI手順で解説</span>
+      </a>
+    </div>
+  </section>
+
+  <section class="tier">
+    <span class="tier-badge t2">TIER 2 — 状況次第(優先順)</span>
+    <h2 class="tier-title">次点候補</h2>
+    <p class="tier-desc">Tier 1完了後、必要性を見て着手を判断。個別ガイドは今後作成予定。</p>
+    <ul class="placeholder-list">
+      <li>AI-200</li><li>Applied Skills (Copilot×C#)</li><li>AZ-204</li><li>AZ-900</li>
+      <li>AB-731</li><li>AI-103</li><li>AI-300</li><li>GH-300</li><li>AB-730</li>
+      <li>DP-700</li><li>AZ-500</li><li>AZ-305</li><li>AZ-400</li><li>SC-100</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>
+      各ページの内容はMicrosoft Learn公式資格ページ・公式スタディガイド(learn.microsoft.com/credentials)を一次情報とし、
+      2026年7月14日時点の情報に基づいて作成しています。価格・出題範囲・前提条件はMicrosoftの資格体系刷新により変更される可能性があるため、
+      受験直前には各ページ内の公式リンクで最終確認してください。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

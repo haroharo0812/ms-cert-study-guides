@@ -1,0 +1,390 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AB-900 学習ガイド | Copilot and Agent Administration Fundamentals</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#bda3f7; --accent-soft:#2c2350; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#bda3f7; --accent-soft:#2c2350; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #6a3fc2; --accent-soft: #ece4fb; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  h3 { font-size: 15px; margin: 22px 0 8px; font-weight:700; color: var(--ink); }
+  h3:first-child { margin-top: 4px; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* exam info table */
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  /* skill domains */
+  .domain { margin-bottom: 26px; background: var(--surface); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .domain-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .domain-head .name { font-weight:700; font-size: 14.5px; }
+  .domain-head .weight { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; }
+  .bar { height:6px; border-radius:100px; background: var(--bar-bg); overflow:hidden; margin-bottom:14px; }
+  .bar > span { display:block; height:100%; background: var(--accent); border-radius:100px; }
+  .domain h4 { font-size:13px; margin:14px 0 6px; color: var(--ink); font-weight:700; }
+  .domain h4:first-of-type { margin-top: 4px; }
+  .domain ul { margin:0; padding-left:18px; font-size:13.5px; color: var(--ink-soft); }
+  .domain li { margin-bottom: 3px; }
+
+  /* resource list */
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .path-block { margin-bottom: 18px; }
+  .path-block .path-title { font-weight:700; font-size:14px; margin-bottom:6px; }
+  .path-block ol { margin:0; padding-left:20px; font-size:13.5px; color: var(--ink-soft); }
+  .path-block ol li { margin-bottom:4px; }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  a.related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+  table.overflow-safe-wrap { overflow-x:auto; display:block; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 01</span>
+      <span class="eyebrow">AI基礎 / 管理者向け</span>
+    </div>
+    <h1>AB-900: Microsoft 365 Copilot and Agent Administration Fundamentals</h1>
+    <p class="lede">
+      AIが組み込まれたMicrosoft 365環境を、管理者としてどうサポート・保護・統制するかを問う入門資格。
+      Copilot/エージェントのライセンス管理や、Purviewによるデータ保護・ガバナンスが出題の中心。旧MS-900(Microsoft 365 Fundamentals)の
+      事実上の後継として位置づけられている(※後継関係は複数の第三者情報源による報道で、Microsoft公式ページ上の明記は確認できず)。
+    </p>
+    <div class="meta-row">
+      <span>レベル <b>Beginner / Fundamentals</b></span>
+      <span>ロール <b>Administrator</b></span>
+      <span>更新予定 <b>2026-07-22(英語版)</b></span>
+      <span>有効期限 <b>Fundamentals資格は失効なし(通例)</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#overview">概要・前提</a>
+    <a href="#logistics">試験概要</a>
+    <a href="#skills">出題範囲</a>
+    <a href="#paths">学習パス</a>
+    <a href="#resources">公式リソース</a>
+    <a href="#related">関連資格</a>
+    <a href="#topics">関連トピック</a>
+    <a href="#external">外部リソース</a>
+    <a href="#notes">2026年の更新情報</a>
+  </nav>
+
+  <section class="block" id="overview">
+    <h2>概要・前提知識</h2>
+    <p>
+      対象者はMicrosoft 365管理者。AIが組み込まれた環境の基本機能識別、データ保護・ガバナンスタスクの理解、Copilotおよびエージェントの
+      基本的な管理タスク遂行が求められる。正式な前提資格はないが、以下の事前知識が推奨される。
+    </p>
+    <ul>
+      <li>Microsoft 365中核サービス(ユーザー・グループ・チーム・サイト・ライブラリ等の基本オブジェクト)</li>
+      <li>セキュリティ・ID/アクセス・データ保護・ガバナンスの基礎</li>
+      <li>Microsoft 365 Copilotとエージェントの基本概念</li>
+      <li>Exchange Online / SharePoint / Teams / Microsoft Entra / Microsoft Purviewの各管理センターの操作経験</li>
+      <li>認証方式・条件付きアクセス・SSOなど基本的なセキュリティ機能の理解</li>
+    </ul>
+  </section>
+
+  <section class="block" id="logistics">
+    <h2>試験概要</h2>
+    <table class="info-table">
+      <tr><td>試験コード</td><td class="mono">AB-900</td></tr>
+      <tr><td>試験時間</td><td>45分</td></tr>
+      <tr><td>合格ライン</td><td>1000点満点中700点</td></tr>
+      <tr><td>出題形式</td><td>選択式中心(third-party情報では真偽問題・画像選択問題を含むとの報告あり) <span class="tag unconf">未確認</span></td></tr>
+      <tr><td>受験方法</td><td>Pearson VUE(オンライン監督/テストセンター)、学生・教育関係者はCertiport経由も可</td></tr>
+      <tr><td>試験言語</td><td>現在は英語のみ(ローカライズ版は英語更新から約8週間後が通例)</td></tr>
+      <tr><td>受験費用</td><td>目安 $99 USD(地域により変動) <span class="tag unconf">公式ページに明記なし</span></td></tr>
+      <tr><td>再受験</td><td>不合格から24時間後に再受験可。以降の間隔は回数に応じて延長</td></tr>
+      <tr><td>資格有効期限</td><td>Fundamentals資格は原則失効なし(Microsoftの一般方針。本資格個別のページでは明記なし)</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="skills">
+    <h2>出題範囲(スキル項目)</h2>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">1. Microsoft 365サービスの中核機能とオブジェクトの識別</span><span class="weight">30–35%</span></div>
+      <div class="bar"><span style="width:33%"></span></div>
+      <h4>中核オブジェクトの識別</h4>
+      <ul>
+        <li>ライセンス種別がユーザー/グループのアクセスに与える影響</li>
+        <li>M365管理センターでの組織設定(ドメイン名、組織設定)</li>
+        <li>Exchange管理センターの設定対象(メールボックス、配布グループ)</li>
+        <li>SharePoint管理センターの設定対象(サイト、ライブラリ、フォルダー)とサイト権限</li>
+        <li>Teams管理センターの設定対象(チーム、チャネル、ポリシー)</li>
+      </ul>
+      <h4>M365セキュリティ原則の理解</h4>
+      <ul>
+        <li>ゼロトラストの中核原則、認可・認証方式</li>
+        <li>脅威対策とインテリジェンス、Microsoft Defender XDRの機能</li>
+      </ul>
+      <h4>M365の中核セキュリティ機能の識別</h4>
+      <ul>
+        <li>Microsoft Entra IDの機能、条件付きアクセスポリシー、SSOの目的</li>
+        <li>サインイン問題のトラブルシューティング(MFA、条件付きアクセス、リスクのあるサインイン)</li>
+        <li>Entra IDのIDセキュアスコアの解釈、監査ログのレビュー</li>
+        <li>特権ID管理(PIM)の役割、アプリ登録とエンタープライズアプリ</li>
+      </ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">2. M365とCopilotのデータ保護・ガバナンスタスクの理解</span><span class="weight">35–40%(最大配点)</span></div>
+      <div class="bar"><span style="width:38%"></span></div>
+      <h4>Microsoft Purviewの理解</h4>
+      <ul>
+        <li>Purview Information Protection / DLP / Insider Risk Management</li>
+        <li>Purview Communication Compliance / Data Security Posture Management (DSPM) for AI</li>
+        <li>Purview Data Lifecycle Management、機密ラベルのユースケース、データ分類、保持概念</li>
+      </ul>
+      <h4>Copilotのデータセキュリティへの影響</h4>
+      <ul>
+        <li>Copilotがデータへアクセスする仕組み、Microsoft Graphが応答に与える影響</li>
+        <li>M365・Purview・Defenderの権限/制御によるリスク防止、責任あるAIの原則</li>
+      </ul>
+      <h4>データ保護・ガバナンスのリスク識別</h4>
+      <ul>
+        <li>Purview Compliance Managerによるコンプライアンスリスクの識別と推奨事項</li>
+        <li>Data Explorerによる機密情報の識別、Insider Risk Managementによるリスク検知</li>
+        <li>DLPアラート、Communication Complianceのポリシー違反、activity explorerでのユーザー活動監視</li>
+        <li>DSPM for AIによるAI活動の検出・管理、eDiscoveryのContent searchによるファイル/メール検索</li>
+      </ul>
+      <h4>SharePointの過剰共有(オーバーシェアリング)の識別と監視</h4>
+      <ul>
+        <li>オーバーシェアリングのトラブルシューティングツール、データアクセスガバナンスレポートの実行</li>
+        <li>SharePoint Advanced Management(アクセス制限コントロールを含む)</li>
+      </ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">3. Copilotとエージェントの基本的な管理タスクの実施</span><span class="weight">25–30%</span></div>
+      <div class="bar"><span style="width:27%"></span></div>
+      <h4>Copilotとエージェントの機能理解</h4>
+      <ul>
+        <li>Copilotの組み込み機能とエージェントの違い、月額ライセンス vs 従量課金モデル(SharePointを含む)</li>
+        <li>有効化/無効化可能なCopilot機能、Researcher・Analystのユースケース、カスタムエージェントのユースケース</li>
+      </ul>
+      <h4>Copilotの基本管理タスク</h4>
+      <ul>
+        <li>Copilotライセンスの割り当て、従量課金の請求ポリシー監視</li>
+        <li>Copilot利用状況・普及率の監視(Copilot Analytics、M365管理センター)</li>
+        <li>プロンプトの管理(保存、共有、スケジュール、削除)</li>
+      </ul>
+      <h4>エージェントの基本管理タスク</h4>
+      <ul>
+        <li>エージェントへのユーザーアクセス構成、エージェントの作成、承認プロセス</li>
+        <li>M365管理センター/Power Platform管理センターでのエージェント監視(利用状況、運用インサイト、ライフサイクル)</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>Microsoft Learn 学習パス</h2>
+
+    <div class="path-block">
+      <div class="path-title">講座: AB-900T00-A「Introduction to Microsoft 365 and AI administration」</div>
+      <p style="margin:0 0 10px;font-size:13.5px;">1日ILT / 自己学習換算24時間・Beginnerレベル。
+      <a href="https://learn.microsoft.com/en-us/training/courses/ab-900t00" target="_blank" rel="noopener">learn.microsoft.com/training/courses/ab-900t00</a></p>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">学習パス1: Explore Microsoft 365 administration(3モジュール)</div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/explore-microsoft-365-security-foundations/" target="_blank" rel="noopener">Explore Microsoft 365 security foundations</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/introduction-microsoft-365-core-services-admin-control/" target="_blank" rel="noopener">Introduction to Microsoft 365 core services and admin controls</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/protect-govern-data-microsoft-365/" target="_blank" rel="noopener">Protect and govern Microsoft 365 data</a></li>
+      </ol>
+      <p style="font-size:12.5px;margin-top:6px;"><a href="https://learn.microsoft.com/en-us/training/paths/explore-microsoft-365-administration/" target="_blank" rel="noopener">学習パス全体を見る →</a></p>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">学習パス2: Explore Microsoft 365 Copilot and agent administration(3モジュール)</div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/explore-microsoft-365-copilot-agents/" target="_blank" rel="noopener">Explore Microsoft 365 Copilot and agents</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/perform-admin-tasks-microsoft-365-copilot/" target="_blank" rel="noopener">Perform basic administrative tasks for Microsoft 365 Copilot</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/perform-admin-tasks-microsoft-365-copilot-agents/" target="_blank" rel="noopener">Perform basic administrative tasks for Microsoft 365 Copilot agents</a></li>
+      </ol>
+      <p style="font-size:12.5px;margin-top:6px;"><a href="https://learn.microsoft.com/en-us/training/paths/explore-microsoft-365-copilot-agent-administration/" target="_blank" rel="noopener">学習パス全体を見る →</a></p>
+    </div>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>公式リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/credentials/certifications/copilot-and-agent-administration-fundamentals/" target="_blank" rel="noopener">認定資格公式ページ</a></span><span class="desc">概要・前提・受験リンク</span></li>
+      <li><span class="label"><a href="https://aka.ms/ab900-StudyGuide" target="_blank" rel="noopener">公式スタディガイド(aka.ms/ab900-StudyGuide)</a></span><span class="desc">出題範囲の詳細版・変更履歴</span></li>
+      <li><span class="label"><a href="https://go.microsoft.com/fwlink/?linkid=2226877" target="_blank" rel="noopener">試験サンドボックス(体験版)</a></span><span class="desc">実際の出題形式を事前体験</span></li>
+      <li><span class="label">練習アセスメント</span><span class="desc">認定資格公式ページ内「Take the practice assessment」から利用</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="related">
+    <h2>関連資格</h2>
+    <div class="related-grid">
+      <a class="related-card" href="./02-ab-100.html"><span class="code">AB-100</span>Agentic AI Business Solutions Architect(上級)</a>
+      <span class="related-card" style="opacity:.7"><span class="code">AB-730</span>AI Business Professional(Tier 2候補)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">AB-731</span>AI Transformation Leader(Tier 2候補)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">MS-900</span>Microsoft 365 Fundamentals(旧資格・後継関係は要検証)</span>
+    </div>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>関連トピック(出題範囲外だが理解しておくべき背景知識)</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">Microsoft Purview スイート全般</div><div class="d">Information Protection、DLP、Insider Risk、Communication Compliance、DSPM for AI、Data Lifecycle Managementの相互関係</div></div>
+      <div class="topic-card"><div class="t">Microsoft Entra ID</div><div class="d">ID・アクセス管理の基盤。PIM、条件付きアクセス、Identity Secure Scoreは出題比重が高い</div></div>
+      <div class="topic-card"><div class="t">Copilot Studio / Power Platform管理センター</div><div class="d">エージェントのライフサイクル管理・ガバナンスの実務で使用</div></div>
+      <div class="topic-card"><div class="t">Microsoft Defender XDR</div><div class="d">脅威対策の全体像。深い設定知識より概念理解が中心</div></div>
+      <div class="topic-card"><div class="t">SharePoint Advanced Management</div><div class="d">オーバーシェアリング対策・アクセス制限コントロールの実務機能</div></div>
+      <div class="topic-card"><div class="t">Copilotのライセンスモデル</div><div class="d">月額固定 vs 従量課金(pay-as-you-go)の違い、SharePointエージェントでの課金</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="external">
+    <h2>外部学習リソース(非公式・参考)</h2>
+    <ul class="resource-list">
+      <li><span class="label">Microsoft Press Store 公式教材</span><span class="desc">Exam AB-900 Microsoft 365 Copilot and Agent Administration(書籍/動画)</span></li>
+      <li><span class="label">LinkedIn Learning「AB-900 Cert Prep by Microsoft Press」</span><span class="desc">Microsoft Press制作の対策動画コース</span></li>
+      <li><span class="label">Forward Forever ブログ「AB-900 Exam Review and Guide」</span><span class="desc">個人による受験レビュー(非公式)</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>2026年の更新情報</h2>
+    <div class="callout warn">
+      <b>英語版の内容更新: 2026年7月22日予定。</b>
+      公式スタディガイドの変更履歴では、今回の更新は3つのドメイン構成自体は変えない「Minor」な修正と説明されている。
+      学習中の場合、7月22日以降は最新版の内容に沿っているか公式スタディガイドで再確認することを推奨。
+    </div>
+    <div class="callout">
+      <b>MS-900との関係について。</b>
+      複数の第三者情報源(専門メディア・対策サイト)は、MS-900(Microsoft 365 Fundamentals)が2026年3月31日に終了し、
+      本資格AB-900がその実質的な後継と位置づけられていると報じている。ただしMicrosoft公式ページ上でこの後継関係が明記されているのは
+      未確認のため、正式な移行方針についてはMicrosoftの資格終了一覧ページでの確認を推奨する。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft Learn公式認定資格ページ(learn.microsoft.com/credentials/certifications/copilot-and-agent-administration-fundamentals)
+      および公式スタディガイド(aka.ms/ab900-StudyGuide)を一次情報として2026年7月14日時点で作成。価格・出題形式の一部項目は公式ページに
+      明記がないため第三者情報源からの参考値であり、「未確認」タグを付記している。受験直前は必ず公式ページで最終確認すること。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

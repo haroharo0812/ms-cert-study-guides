@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AZ-700 学習ガイド | Azure Network Engineer Associate</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  h4 { font-size:13px; margin:14px 0 6px; color: var(--ink); font-weight:700; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .domain { margin-bottom: 26px; background: var(--surface); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .domain-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .domain-head .name { font-weight:700; font-size: 14.5px; }
+  .domain-head .weight { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; }
+  .bar { height:6px; border-radius:100px; background: var(--bar-bg); overflow:hidden; margin-bottom:14px; }
+  .bar > span { display:block; height:100%; background: var(--accent); border-radius:100px; }
+  .domain h4:first-of-type { margin-top: 4px; }
+  .domain ul { margin:0; padding-left:18px; font-size:13.5px; color: var(--ink-soft); }
+  .domain li { margin-bottom: 3px; }
+
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .path-block { background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .path-block ol { margin:0; padding-left:20px; font-size:13.5px; color: var(--ink-soft); }
+  .path-block ol li { margin-bottom:5px; }
+  .path-block ol li a { color: var(--ink); text-decoration:none; border-bottom:1px dotted var(--line); }
+  .path-block ol li a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card, span.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  .related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 05</span>
+      <span class="eyebrow">Azure Associate</span>
+    </div>
+    <h1>AZ-700: Designing and Implementing Microsoft Azure Networking Solutions</h1>
+    <p class="lede">
+      Azureネットワークインフラの設計・実装・保守を認定する資格。VNet・VPN・ExpressRoute・ロードバランシング・プライベートアクセス・
+      ネットワークセキュリティを幅広くカバーする。<b>2026年7月27日に出題範囲が改訂予定</b>で、本ページのスキル項目は改訂後(新配点)を掲載している。
+    </p>
+    <div class="meta-row">
+      <span>レベル <b>Intermediate</b></span>
+      <span>ロール <b>Network Engineer</b></span>
+      <span>更新頻度 <b>12か月・無料オンライン更新</b></span>
+      <span>出題範囲改訂 <b>2026-07-27</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#overview">概要・前提</a>
+    <a href="#logistics">試験概要</a>
+    <a href="#skills">出題範囲(新配点)</a>
+    <a href="#paths">学習パス</a>
+    <a href="#resources">公式リソース</a>
+    <a href="#related">関連資格</a>
+    <a href="#topics">関連トピック</a>
+    <a href="#external">外部リソース</a>
+    <a href="#notes">2026年の更新情報</a>
+  </nav>
+
+  <section class="block" id="overview">
+    <h2>概要・前提知識</h2>
+    <p>
+      対象者は、Azureネットワーキングソリューションの計画・実装・管理の専門知識を持つエンジニア。コアネットワークインフラ、
+      ハイブリッド接続、アプリケーション配信サービス、Azureサービスへのプライベートアクセス、ネットワークセキュリティを扱い、
+      パフォーマンス・可用性・スケール・セキュリティの最適化と、プロアクティブな監視・問題解決を担う。
+    </p>
+    <ul>
+      <li>推奨される事前経験: Azureでのコンピュート/ストレージ/ネットワークリソース作成・管理経験</li>
+      <li>推奨される基礎知識: 名前解決、ネットワークプロトコル、ネットワークアドレス管理などネットワーキングの基礎</li>
+      <li>正式な前提資格はないが、<b>AZ-104の知識(VNet・NSG・基本ルーティング)と重なる部分が大きい</b>ため、Azure未経験者はAZ-104を先に取ることが第三者情報源から広く推奨されている</li>
+    </ul>
+  </section>
+
+  <section class="block" id="logistics">
+    <h2>試験概要</h2>
+    <table class="info-table">
+      <tr><td>試験コード</td><td class="mono">AZ-700</td></tr>
+      <tr><td>試験時間</td><td>100分</td></tr>
+      <tr><td>合格ライン</td><td>1000点満点中700点</td></tr>
+      <tr><td>出題形式</td><td>インタラクティブな出題を含む可能性あり</td></tr>
+      <tr><td>受験方法</td><td>Pearson VUE(オンライン監督/テストセンター)</td></tr>
+      <tr><td>試験言語</td><td>英語、ドイツ語、スペイン語、フランス語、イタリア語、日本語、韓国語、ポルトガル語(ブラジル)、中国語(簡体字/繁体字)</td></tr>
+      <tr><td>受験費用</td><td>目安 $165 USD <span class="tag unconf">公式ページに明記なし</span></td></tr>
+      <tr><td>更新頻度</td><td>12か月ごと、Microsoft Learn上のオンライン評価で無料更新</td></tr>
+      <tr><td>再受験</td><td>不合格から24時間後に再受験可</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="skills">
+    <h2>出題範囲(2026年7月27日改訂後のスキル項目)</h2>
+    <p style="font-size:12.5px;">※改訂前(〜2026-07-26)の配点はコアインフラ20–25%・接続20–25%・配信20–25%・プライベートアクセス5–10%・セキュリティ15–20%(第三者情報源、未確認)。以下は改訂後の公式スタディガイドに基づく。</p>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">1. コアネットワークインフラの設計と実装</span><span class="weight">25–30%(最大配点)</span></div>
+      <div class="bar"><span style="width:27%"></span></div>
+      <h4>IPアドレッシングの設計・実装</h4>
+      <ul><li>ネットワークセグメンテーション、VNet作成、サブネッティング計画(ゲートウェイ・プライベートエンドポイント・ファイアウォール等向け)</li><li>Public IP Prefix、Custom IP Prefix(BYOIP)</li></ul>
+      <h4>名前解決の設計・実装</h4>
+      <ul><li>VNet内DNS設計、パブリック/プライベートDNSゾーン、Azure DNS Private Resolver</li></ul>
+      <h4>VNet接続とルーティングの設計・実装</h4>
+      <ul><li>サービスチェイニング(ゲートウェイトランジット)、VNetピアリング、Azure Virtual Network Manager</li><li>ユーザー定義ルート(UDR)、強制トンネリング、Azure Route Server、Azure NAT Gateway</li></ul>
+      <h4>ネットワークの監視</h4>
+      <ul><li>Network Watcher、Azure Monitor for Networks、DDoS Protection、Defender for Cloud Secure Score/攻撃パス分析、Cloud Security Explorer</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">2. 接続サービスの設計・実装・管理</span><span class="weight">20–25%</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>サイト間VPN / ポイント対サイトVPN</h4>
+      <ul><li>ゲートウェイSKU選定、ポリシーベース/ルートベース、IPsec/IKEポリシー、Always On VPN、Azure Network Adapter</li></ul>
+      <h4>Azure ExpressRoute</h4>
+      <ul><li>接続モデル・SKU選定、Global Reach/FastPath/ExpressRoute Direct、プライベート/Microsoftピアリング、BFD、暗号化</li></ul>
+      <h4>Azure Virtual WANアーキテクチャ</h4>
+      <ul><li>Virtual WAN SKU選定、仮想ハブ作成、ゲートウェイのスケールユニット、サードパーティNVA統合</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">3. アプリケーション配信サービスの設計・実装</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>Load Balancer & Traffic Manager</h4>
+      <ul><li>SKU/ティア選定、パブリック/内部、リージョン/クロスリージョン、Gateway Load Balancer、NATルール</li></ul>
+      <h4>Application Gateway</h4>
+      <ul><li>バックエンドプール、ヘルスプローブ、リスナー、ルーティングルール、TLS、URL書き換え</li></ul>
+      <h4>Azure Front Door</h4>
+      <ul><li>ルーティング/オリジン構成、TLS終端、キャッシュ、トラフィック高速化、Private Linkによるオリジン保護</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">4. Azureサービスへのプライベートアクセスの設計・実装</span><span class="weight">10–15%</span></div>
+      <div class="bar"><span style="width:12%"></span></div>
+      <h4>Private Link & プライベートエンドポイント</h4>
+      <ul><li>プライベートエンドポイント作成・アクセス構成、Private Linkサービス作成、DNS統合</li></ul>
+      <h4>サービスエンドポイント</h4>
+      <ul><li>利用判断、作成、サービスエンドポイントポリシー構成</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">5. Azureネットワークセキュリティサービスの設計・実装</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>ネットワークセキュリティグループ</h4>
+      <ul><li>NSG/ASG作成、インバウンド/アウトバウンドルール、VNetフローログ、IPフロー検証、Azure Bastion</li></ul>
+      <h4>Azure Firewall & Firewall Manager</h4>
+      <ul><li>SKU選定、デプロイ設計、ルール構成、Virtual WANハブ内のセキュアハブ</li></ul>
+      <h4>Web Application Firewall(WAF)</h4>
+      <ul><li>検出/防止モード構成、Front Door/Application Gateway向けルールセット、WAFポリシー</li></ul>
+    </div>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>Microsoft Learn 学習パス</h2>
+    <div class="path-block">
+      <p style="margin:0 0 10px;font-size:13.5px;"><b>AZ-700: Design and Implement Microsoft Azure Network Solutions</b>(Intermediate・8モジュール)</p>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/introduction-to-azure-virtual-networks/" target="_blank" rel="noopener">Introduction to Azure Virtual Networks</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/design-implement-hybrid-networking/" target="_blank" rel="noopener">Design and implement hybrid networking</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/design-implement-azure-expressroute/" target="_blank" rel="noopener">Design and implement Azure ExpressRoute</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/load-balancing-non-https-traffic-azure/" target="_blank" rel="noopener">Load balance non-HTTP(S) traffic in Azure</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/load-balancing-https-traffic-azure/" target="_blank" rel="noopener">Load balance HTTP(S) traffic in Azure</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/design-implement-network-security-monitoring/" target="_blank" rel="noopener">Design and implement network security</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/design-implement-private-access-to-azure-services/" target="_blank" rel="noopener">Design and implement private access to Azure Services</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/design-implement-network-monitoring/" target="_blank" rel="noopener">Design and implement network monitoring</a></li>
+      </ol>
+      <p style="font-size:11.5px;margin-top:8px;"><a href="https://learn.microsoft.com/en-us/training/paths/design-implement-microsoft-azure-networking-solutions-az-700/" target="_blank" rel="noopener">パス全体 →</a></p>
+    </div>
+    <p style="font-size:13.5px;">
+      講座: <a href="https://learn.microsoft.com/en-us/training/courses/az-700t00" target="_blank" rel="noopener">AZ-700T00-A(3日間・96時間相当)</a>。
+      前提として、オンプレミス仮想化・TCP/IP/DNS/VPN/ファイアウォール・SDN・ハイブリッド接続・HA/DRの理解が推奨される。
+    </p>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>公式リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-network-engineer-associate/" target="_blank" rel="noopener">認定資格公式ページ</a></span><span class="desc">概要・受験リンク</span></li>
+      <li><span class="label"><a href="https://aka.ms/az700-StudyGuide" target="_blank" rel="noopener">公式スタディガイド</a></span><span class="desc">出題範囲の詳細・変更履歴(2026-07-27版)</span></li>
+      <li><span class="label">練習アセスメント</span><span class="desc">認定資格公式ページ内から利用可能</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/shows/exam-readiness-zone/preparing-for-az-700-design-and-implement-core-networking-infrastructure-1-of-5" target="_blank" rel="noopener">試験対策ビデオ(1/5)</a></span><span class="desc">Exam Readiness Zone、コアインフラ編</span></li>
+      <li><span class="label"><a href="https://aka.ms/examdemo" target="_blank" rel="noopener">試験サンドボックス</a></span><span class="desc">出題形式の事前体験</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="related">
+    <h2>関連資格</h2>
+    <div class="related-grid">
+      <a class="related-card" href="./04-az-104.html"><span class="code">AZ-104</span>Azure Administrator Associate(推奨される前提知識)</a>
+      <span class="related-card" style="opacity:.7"><span class="code">AZ-500</span>Azure Security Engineer Associate(Tier 2候補・一般的な進路として言及)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">AZ-305</span>Azure Solutions Architect Expert(Tier 2候補)</span>
+    </div>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>関連トピック</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">Virtual Network(VNet)</div><div class="d">全ドメインの基盤。IPアドレッシング・ルーティング・接続・プライベートアクセス・セキュリティすべてがVNet上に構築される</div></div>
+      <div class="topic-card"><div class="t">VPN Gateway</div><div class="d">サイト間/ポイント対サイトの設計・SKU選定・IPsec/IKEポリシー・トラブルシューティングが接続ドメインの中核</div></div>
+      <div class="topic-card"><div class="t">ExpressRoute</div><div class="d">接続ドメイン内の独立サブトピック。プライベート専用線接続、ピアリング種別、暗号化が出題対象</div></div>
+      <div class="topic-card"><div class="t">Azure Firewall</div><div class="d">セキュリティドメインの中心。SKU選定・デプロイ設計・Firewall Manager・Virtual WANセキュアハブとの統合</div></div>
+      <div class="topic-card"><div class="t">Load Balancer / Application Gateway / Front Door</div><div class="d">L4(Load Balancer)とL7(App Gateway・Front Door)の使い分けがアプリケーション配信ドメインの核</div></div>
+      <div class="topic-card"><div class="t">Private Link</div><div class="d">独立した出題ドメイン(10–15%)。プライベートエンドポイントとDNS統合の理解が必須</div></div>
+      <div class="topic-card"><div class="t">DNS</div><div class="d">コアインフラドメイン内「名前解決の設計」で、パブリック/プライベートゾーン、Private Resolverが出題</div></div>
+      <div class="topic-card"><div class="t">Network Security Groups(NSG)</div><div class="d">セキュリティドメインの最初のサブトピック。ASG・フローログ・IPフロー検証・Bastion経由の管理アクセスまで</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="external">
+    <h2>外部の学習リソース(非公式・参考)</h2>
+    <ul class="resource-list">
+      <li><span class="label">MeasureUp「AZ-700 Practice Test」</span><span class="desc">Microsoft公式推奨の模擬試験パートナー</span></li>
+      <li><span class="label">Whizlabs「AZ-700 Hands-on Labs」</span><span class="desc">実機演習形式の対策コンテンツ</span></li>
+      <li><span class="label">ExamTopics(AZ-700)</span><span class="desc">コミュニティによる問題集(非公式・精度は要検証)</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>2026年の更新情報</h2>
+    <div class="callout warn">
+      <b>英語版の内容更新: 2026年7月27日予定。</b>
+      本ページに掲載した配点・出題範囲は、公式スタディガイドが既に反映している「改訂後」バージョン。7月27日より前に受験する場合は
+      旧配点(コアインフラ20–25%等)が適用される可能性があるため、受験日が改訂日の前後どちらかを必ず確認すること。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft Learn公式認定資格ページ(learn.microsoft.com/credentials/certifications/azure-network-engineer-associate)
+      および公式スタディガイド(aka.ms/az700-StudyGuide)を一次情報として2026年7月14日時点で作成。受験費用や一部の関連資格の推奨関係は
+      公式ページに明記がなく第三者情報源に基づく参考情報。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

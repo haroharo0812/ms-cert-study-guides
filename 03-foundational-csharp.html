@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Foundational C# with Microsoft 学習ガイド</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #0d7d6d; --accent-soft: #dff3f0;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#5fd6c4; --accent-soft:#103631; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#5fd6c4; --accent-soft:#103631; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #0d7d6d; --accent-soft: #dff3f0; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .path-block { margin-bottom: 22px; background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:18px 20px; box-shadow: var(--shadow); }
+  .path-block .path-title { font-weight:700; font-size:14.5px; margin-bottom:4px; }
+  .path-block .path-sub { font-size:12.5px; color: var(--ink-faint); margin-bottom:10px; }
+  .path-block ol { margin:0; padding-left:20px; font-size:13.5px; color: var(--ink-soft); }
+  .path-block ol li { margin-bottom:5px; }
+  .path-block ol li a { color: var(--ink); text-decoration: none; border-bottom: 1px dotted var(--line); }
+  .path-block ol li a:hover { color: var(--accent); border-color: var(--accent); }
+
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card, span.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  .related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 03</span>
+      <span class="eyebrow">C#入門 / 無料</span>
+    </div>
+    <h1>Foundational C# with Microsoft</h1>
+    <p class="lede">
+      MicrosoftとfreeCodeCampが共同提供する、完全無料のC#入門認定。約35時間のMicrosoft Learn学習パス(6パート・約38モジュール)を
+      修了後、freeCodeCamp上の80問の修了試験に合格すると認定証が発行される。試験コードは無く、Pearson VUEでの受験でもない
+      (freeCodeCampが直接運営するオンライン試験)。OOP(クラス・継承等)やLINQは範囲外で、あくまで「C#の文法・制御構造・デバッグ」の
+      入門部分に特化している点に注意。
+    </p>
+    <div class="meta-row">
+      <span>費用 <b>完全無料</b></span>
+      <span>提供元 <b>Microsoft Learn + freeCodeCamp</b></span>
+      <span>所要時間目安 <b>約35時間</b></span>
+      <span>開始 <b>2023年8月〜現在も提供中(2026-07時点で更新継続を確認)</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#overview">概要</a>
+    <a href="#format">試験形式</a>
+    <a href="#paths">学習パス(全6パート)</a>
+    <a href="#topics">カバーする範囲/範囲外</a>
+    <a href="#next">次のステップ</a>
+    <a href="#resources">外部リソース</a>
+    <a href="#notes">補足・注意点</a>
+  </nav>
+
+  <section class="block" id="overview">
+    <h2>概要</h2>
+    <p>
+      Microsoftは「誰でも、どこにいても質の高い専門認定を取得できるように」という理念のもと、freeCodeCamp(数学・プログラミング・
+      コンピューターサイエンスの無料学習リソースを提供する非営利団体)と提携してこの認定を提供している。対象は、これからC#を学ぶ人、
+      学生、そしてLinkedInプロフィールを強化したい経験者まで幅広い。
+    </p>
+    <p>
+      学習の流れ: ① Microsoft Learn上の6つの学習パスを進める → ② 各パス修了で「Trophy」を獲得 → ③ freeCodeCamp上でMicrosoft
+      Learnアカウントと連携しTrophyを検証 → ④ 全Trophy検証後、80問の修了試験を受験 → ⑤ 合格すると検証可能なデジタル認定証が発行される。
+    </p>
+  </section>
+
+  <section class="block" id="format">
+    <h2>試験形式</h2>
+    <table class="info-table">
+      <tr><td>出題数</td><td>80問(選択式)</td></tr>
+      <tr><td>試験時間</td><td>公式発表では目安「約1時間」。実際は時間制限の明示なしとの受験報告あり <span class="tag unconf">未確認</span></td></tr>
+      <tr><td>受験場所</td><td>freeCodeCamp上のオンライン試験(監督者なし)</td></tr>
+      <tr><td>誓約</td><td>受験前にfreeCodeCampの「Academic Honesty Pledge(学術的誠実性の誓約)」への署名が必要</td></tr>
+      <tr><td>重要な注意</td><td>一度試験を開始すると途中離脱で進捗が失われるとの報告あり。まとまった時間を確保してから開始すること</td></tr>
+      <tr><td>合格基準</td><td>公式な合格点の明記は見つからず <span class="tag unconf">未確認</span>。受験者報告では正答率75〜85%程度で合格した例あり</td></tr>
+      <tr><td>再受験</td><td>公式な回数制限の明記なし。複数回受験した報告例あり <span class="tag unconf">未確認</span></td></tr>
+      <tr><td>費用</td><td>学習・受験ともに完全無料</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>学習パス(全6パート・Microsoft Learn公式)</h2>
+
+    <div class="path-block">
+      <div class="path-title">Part 1 — Write your first code using C#(6モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-1/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-1</a></div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-write-first/" target="_blank" rel="noopener">Write your first C# code</a> — 基本構文</li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-literals-variables/" target="_blank" rel="noopener">Store and retrieve data using literal and variable values</a> — リテラル/変数/データ型</li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-basic-formatting/" target="_blank" rel="noopener">Perform basic string formatting</a> — 文字列補間、特殊文字、Unicode</li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-basic-operations/" target="_blank" rel="noopener">Perform basic operations on numbers</a> — 数値演算子</li>
+        <li>ガイド付きプロジェクト — 成績計算・出力</li>
+        <li>ガイド付きプロジェクト — 最終GPA計算</li>
+      </ol>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">Part 2 — Create and run simple C# console applications(7モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-2/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-2</a></div>
+      <ol>
+        <li>Visual Studio Codeのインストールと設定</li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-call-methods/" target="_blank" rel="noopener">Call methods from the .NET Class Library</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-if-elseif-else/" target="_blank" rel="noopener">Add decision logic using if, else, else if</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-arrays/" target="_blank" rel="noopener">Store and iterate through sequences using arrays and foreach</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-readable-code/" target="_blank" rel="noopener">Create readable code with conventions, whitespace, comments</a></li>
+        <li>ガイド付き/チャレンジプロジェクト — 配列・条件分岐</li>
+      </ol>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">Part 3 — Add logic to C# console applications(7モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-3/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-3</a></div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-evaluate-boolean-expressions/" target="_blank" rel="noopener">Evaluate Boolean expressions</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-code-blocks/" target="_blank" rel="noopener">Control variable scope using code blocks</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-switch-case/" target="_blank" rel="noopener">Branch the flow of code using switch-case</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-for/" target="_blank" rel="noopener">Iterate through a code block using for</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-do-while/" target="_blank" rel="noopener">Add looping logic using do-while and while</a></li>
+        <li>ガイド付き/チャレンジプロジェクト — 分岐とループ</li>
+      </ol>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">Part 4 — Work with variable data in C# console applications(7モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-4/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-4</a></div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-choose-data-type/" target="_blank" rel="noopener">Choose the correct data type</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-convert-cast/" target="_blank" rel="noopener">Convert data types using casting and conversion</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-arrays-operations/" target="_blank" rel="noopener">Perform operations on arrays using helper methods</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-format-strings/" target="_blank" rel="noopener">Format alphanumeric data for presentation</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/csharp-modify-content/" target="_blank" rel="noopener">Modify the content of strings using built-in methods</a></li>
+        <li>ガイド付きプロジェクト — 変数データの操作／チャレンジ — 複数キーワード検索機能</li>
+      </ol>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">Part 5 — Create methods in C# console applications(5モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-5/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-5</a></div>
+      <ol>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/write-first-c-sharp-method/" target="_blank" rel="noopener">Write your first C# method</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/create-c-sharp-methods-parameters/" target="_blank" rel="noopener">Create C# methods with parameters</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/create-c-sharp-methods-return-values/" target="_blank" rel="noopener">Create C# methods that return values</a></li>
+        <li>ガイド付きプロジェクト — Plan a Petting Zoo Visit／チャレンジ — ミニゲーム作成</li>
+      </ol>
+    </div>
+
+    <div class="path-block">
+      <div class="path-title">Part 6 — Debug C# console applications(6モジュール)</div>
+      <div class="path-sub"><a href="https://learn.microsoft.com/en-us/training/paths/get-started-c-sharp-part-6/" target="_blank" rel="noopener">learn.microsoft.com/training/paths/get-started-c-sharp-part-6</a></div>
+      <ol>
+        <li>デバッグと例外処理の原則の確認</li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/implement-visual-studio-code-debugging-tools/" target="_blank" rel="noopener">Implement VS Code debugging tools for C#</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/implement-exception-handling-c-sharp/" target="_blank" rel="noopener">Implement exception handling</a></li>
+        <li><a href="https://learn.microsoft.com/en-us/training/modules/create-throw-exceptions-c-sharp/" target="_blank" rel="noopener">Create and throw exceptions</a></li>
+        <li>ガイド付き/チャレンジプロジェクト — デバッグと例外処理</li>
+      </ol>
+    </div>
+    <p style="font-size:12.5px;">計6学習パス・約38モジュール。2026年7月時点でPart 1・3・6は同月内に更新されており、コンテンツは現在も保守されていることを確認済み。</p>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>カバーする範囲 / 範囲外</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">✓ カバーされる範囲</div><div class="d">変数・データ型・キャスト、文字列操作、if/switch/for/while、配列とforeach、メソッド定義・引数・戻り値、
+      デバッグ(ブレークポイント)、例外処理(try-catch・カスタム例外)、命名規則・可読性</div></div>
+      <div class="topic-card"><div class="t">✕ 範囲外(重要)</div><div class="d">クラス/オブジェクト指向(継承・カプセル化・ポリモーフィズム)、LINQ、List&lt;T&gt;やDictionaryなどの高度なコレクション、
+      非同期処理(async/await)、ファイルI/O、ASP.NET/Web開発は含まれない</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="next">
+    <h2>次のステップ(学習の続き)</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/training/paths/build-dotnet-applications-csharp/" target="_blank" rel="noopener">Build .NET applications with C#</a></span><span class="desc">.NETプラットフォームの導入、NuGet、ファイルI/O、ASP.NET Core Web APIの入り口(6モジュール)</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/training/paths/aspnet-core-fundamentals/" target="_blank" rel="noopener">Understand ASP.NET Core fundamentals</a></span><span class="desc">Web開発への次のステップ</span></li>
+      <li><span class="label">Applied Skills: Accelerate AI-assisted development using GitHub Copilot</span><span class="desc">C#開発を前提としたCopilot活用の実技評価(Tier 2で個別ガイド予定)</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>外部リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://www.freecodecamp.org/learn/foundational-c-sharp-with-microsoft" target="_blank" rel="noopener">freeCodeCamp 認定ランディングページ</a></span><span class="desc">受講・修了試験の起点</span></li>
+      <li><span class="label"><a href="https://devblogs.microsoft.com/dotnet/announcing-foundational-csharp-certification/" target="_blank" rel="noopener">Microsoft .NET Blog 公式発表</a></span><span class="desc">提携の経緯と概要</span></li>
+      <li><span class="label"><a href="https://www.freecodecamp.org/news/free-microsoft-c-sharp-certification" target="_blank" rel="noopener">freeCodeCamp News記事</a></span><span class="desc">プログラム詳細の解説</span></li>
+      <li><span class="label">Luce Carter氏のブログ(受験体験記)</span><span class="desc">実際の試験の様子・注意点(非公式)</span></li>
+      <li><span class="label">freeCodeCamp Forum スレッド</span><span class="desc">受験者同士の質問・スコア共有(非公式)</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>補足・注意点</h2>
+    <div class="callout">
+      <b>「Foundational C# with AI」のような後継版は存在しない。</b>
+      2026年7月時点で改めて調査したが、本認定の上位版・AI関連の後継版は見つからなかった。AIと絡めた学習をしたい場合は、
+      別立ての「Applied Skills: GitHub Copilotを使用したAI支援開発の促進」を検討するとよい(これは本認定のシーケルではなく、独立した資格)。
+    </div>
+    <div class="callout warn">
+      <b>試験に関する運営面は完全に公式確認が取れない部分がある。</b>
+      正確な制限時間・合格点・再受験可否はMicrosoft/freeCodeCampの一次情報で明記されておらず、コミュニティの受験報告に基づく推定である。
+      学習前に最新のfreeCodeCampページで運用ルールを確認することを推奨する。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft .NET Blog公式発表(devblogs.microsoft.com)、freeCodeCamp公式ページ、およびMicrosoft Learn公式学習パス
+      (learn.microsoft.com/training/paths/get-started-c-sharp-part-1〜6)を一次情報として2026年7月14日時点で作成。
+      試験運営の詳細はコミュニティ報告に基づく参考情報のため「未確認」と明記した。
+    </p>
+  </footer>
+</div>
+</body>
+</html>

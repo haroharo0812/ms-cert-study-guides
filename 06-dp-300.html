@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DP-300 学習ガイド | Azure Database Administrator Associate</title>
+<style>
+  :root {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb;
+    --bar-bg: #e7ebf2;
+    --warn-bg: #fbeedd; --warn-fg: #ab6412;
+    --ok-bg: #e2f3e8; --ok-fg: #1c7a45;
+    --unconf-bg: #edeef1; --unconf-fg: #767d8a;
+    --shadow: 0 1px 2px rgba(18,22,31,.04), 0 8px 24px -12px rgba(18,22,31,.12);
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+      --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+      --line:#2b3348; --line-soft:#232a3c;
+      --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+      --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+      --ok-bg:#163828; --ok-fg:#6fdc9c;
+      --unconf-bg:#232838; --unconf-fg:#8991a4;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 28px -12px rgba(0,0,0,.55);
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg:#0e121c; --surface:#161c29; --surface-2:#1c2333;
+    --ink:#e9ecf3; --ink-soft:#a7b0c2; --ink-faint:#737d92;
+    --line:#2b3348; --line-soft:#232a3c;
+    --accent:#7d9bff; --accent-soft:#1c2c50; --bar-bg:#232a3c;
+    --warn-bg:#3a2a12; --warn-fg:#f0ac57;
+    --ok-bg:#163828; --ok-fg:#6fdc9c;
+    --unconf-bg:#232838; --unconf-fg:#8991a4;
+    color-scheme: dark;
+  }
+  :root[data-theme="light"] {
+    --bg: #eef1f6; --surface: #ffffff; --surface-2: #f7f9fc;
+    --ink: #12161f; --ink-soft: #525b6b; --ink-faint: #838da0;
+    --line: #d9dfe9; --line-soft: #e7ebf2;
+    --accent: #2a4fc2; --accent-soft: #dce7fb; --bar-bg: #e7ebf2;
+    color-scheme: light;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin:0; padding:0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font-family: "Segoe UI","Yu Gothic UI","Hiragino Kaku Gothic ProN",system-ui,-apple-system,sans-serif;
+    font-size: 15px; line-height: 1.65; -webkit-font-smoothing: antialiased;
+  }
+  .mono { font-family:"Cascadia Code","Consolas",ui-monospace,monospace; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); }
+  .page { max-width: 900px; margin:0 auto; padding: 0 28px 96px; }
+  .breadcrumb { padding: 20px 0 0; font-size: 13px; }
+  .breadcrumb a { color: var(--ink-faint); text-decoration:none; }
+  .breadcrumb a:hover { color: var(--accent); }
+
+  header.hero { padding: 20px 0 30px; border-bottom: 1px solid var(--line); margin-bottom: 30px; }
+  .eyebrow-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px; }
+  .eyebrow {
+    display:inline-flex; font-family:"Cascadia Code",monospace; font-size:12px; letter-spacing:.06em;
+    text-transform:uppercase; color: var(--accent); background: var(--accent-soft);
+    padding:5px 11px; border-radius:100px; font-weight:700;
+  }
+  h1 { font-size: clamp(24px,3.6vw,32px); line-height:1.25; margin:0 0 10px; letter-spacing:-.01em; text-wrap:balance; font-weight:650; }
+  .lede { color: var(--ink-soft); font-size: 15.5px; max-width: 68ch; margin:0 0 18px; }
+  .meta-row { display:flex; flex-wrap:wrap; gap:9px 24px; font-size:13px; color:var(--ink-faint); }
+  .meta-row b { color: var(--ink-soft); font-weight:600; }
+
+  h2 { font-size: 20px; margin: 0 0 14px; font-weight:650; letter-spacing:-.005em; scroll-margin-top: 20px; }
+  h4 { font-size:13px; margin:14px 0 6px; color: var(--ink); font-weight:700; }
+  section.block { margin-bottom: 44px; }
+  p { color: var(--ink-soft); }
+
+  nav.toc {
+    display:flex; flex-wrap:wrap; gap:8px; margin-bottom: 40px; padding: 14px; background: var(--surface);
+    border:1px solid var(--line); border-radius: 12px;
+  }
+  nav.toc a {
+    font-size:12.5px; text-decoration:none; color: var(--ink-soft); background: var(--surface-2);
+    border:1px solid var(--line); padding:6px 12px; border-radius:100px; font-weight:600;
+  }
+  nav.toc a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .info-table { width:100%; border-collapse:collapse; background:var(--surface); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow: var(--shadow); }
+  .info-table tr:not(:last-child) td { border-bottom: 1px solid var(--line-soft); }
+  .info-table td { padding: 11px 16px; font-size: 13.5px; }
+  .info-table td:first-child { color: var(--ink-faint); width: 34%; font-weight:600; }
+  .info-table td:last-child { color: var(--ink); }
+  .tag { display:inline-block; font-size:11px; font-weight:700; padding:2px 8px; border-radius:100px; margin-left:8px; }
+  .tag.unconf { background: var(--unconf-bg); color: var(--unconf-fg); }
+  .tag.ok { background: var(--ok-bg); color: var(--ok-fg); }
+
+  .domain { margin-bottom: 26px; background: var(--surface); border:1px solid var(--line); border-radius: 12px; padding: 18px 20px; box-shadow: var(--shadow); }
+  .domain-head { display:flex; justify-content:space-between; align-items:baseline; gap:12px; margin-bottom:10px; flex-wrap:wrap; }
+  .domain-head .name { font-weight:700; font-size: 14.5px; }
+  .domain-head .weight { font-family:"Cascadia Code",monospace; font-size:13px; color: var(--accent); font-weight:700; }
+  .bar { height:6px; border-radius:100px; background: var(--bar-bg); overflow:hidden; margin-bottom:14px; }
+  .bar > span { display:block; height:100%; background: var(--accent); border-radius:100px; }
+  .domain h4:first-of-type { margin-top: 4px; }
+  .domain ul { margin:0; padding-left:18px; font-size:13.5px; color: var(--ink-soft); }
+  .domain li { margin-bottom: 3px; }
+
+  ul.resource-list { list-style:none; margin:0; padding:0; display:grid; gap:10px; }
+  ul.resource-list li {
+    background: var(--surface); border:1px solid var(--line); border-radius:10px; padding: 12px 16px;
+    font-size: 13.5px; display:flex; justify-content:space-between; gap:12px; align-items:baseline; flex-wrap:wrap;
+  }
+  ul.resource-list li .label { color: var(--ink); font-weight:600; }
+  ul.resource-list li .desc { color: var(--ink-faint); font-size:12.5px; }
+
+  .path-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px,1fr)); gap: 14px; }
+  .path-block { background: var(--surface); border:1px solid var(--line); border-radius:12px; padding:16px 18px; box-shadow: var(--shadow); }
+  .path-block .path-title { font-weight:700; font-size:13.5px; margin-bottom:8px; }
+  .path-block ol { margin:0; padding-left:18px; font-size:12.5px; color: var(--ink-soft); }
+  .path-block ol li { margin-bottom:3px; }
+  .path-block ol li a { color: var(--ink); text-decoration:none; border-bottom:1px dotted var(--line); }
+  .path-block ol li a:hover { color: var(--accent); border-color: var(--accent); }
+
+  .topic-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px,1fr)); gap: 12px; }
+  .topic-card { background: var(--surface); border:1px solid var(--line); border-radius:10px; padding:14px 16px; }
+  .topic-card .t { font-weight:700; font-size:13.5px; margin-bottom:4px; }
+  .topic-card .d { font-size:12.5px; color: var(--ink-faint); }
+
+  .related-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 10px; }
+  a.related-card, span.related-card {
+    display:block; background: var(--surface); border:1px solid var(--line); border-radius:10px;
+    padding: 12px 16px; text-decoration:none; color: var(--ink); font-size:13.5px;
+  }
+  a.related-card:hover { border-color: var(--accent); }
+  .related-card .code { display:block; font-family:"Cascadia Code",monospace; color:var(--accent); font-size:12px; font-weight:700; margin-bottom:2px;}
+
+  .callout {
+    background: var(--surface); border:1px solid var(--line); border-left:3px solid var(--accent);
+    border-radius:8px; padding:14px 18px; font-size:13.5px; color:var(--ink-soft); margin: 0 0 30px;
+  }
+  .callout b { color: var(--ink); }
+  .callout.warn { border-left-color: var(--warn-fg); }
+
+  footer { border-top:1px solid var(--line); padding-top:20px; margin-top:30px; color:var(--ink-faint); font-size:12.5px; line-height:1.7; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="breadcrumb"><a href="./index.html">← 学習ガイド一覧に戻る</a></div>
+
+  <header class="hero">
+    <div class="eyebrow-row">
+      <span class="eyebrow">TIER 1 · 優先度 06</span>
+      <span class="eyebrow">Azure Associate</span>
+    </div>
+    <h1>DP-300: Administering Microsoft Azure SQL Solutions</h1>
+    <p class="lede">
+      Azure SQLサービスおよびオンプレミスSQL Serverを含むハイブリッドなデータベース運用を認定する資格。デプロイ・セキュリティ・
+      性能監視・自動化・HA/DRの5ドメインで構成され、T-SQLの実務知識が全体の前提となる。Microsoft Fabric・Azure Arc関連の
+      新しい出題項目が2026年版に追加されている。
+    </p>
+    <div class="meta-row">
+      <span>レベル <b>Intermediate</b></span>
+      <span>ロール <b>Database Administrator</b></span>
+      <span>更新頻度 <b>12か月・無料オンライン更新</b></span>
+      <span>最終更新 <b>2026-04-24</b></span>
+    </div>
+  </header>
+
+  <nav class="toc">
+    <a href="#overview">概要・前提</a>
+    <a href="#logistics">試験概要</a>
+    <a href="#skills">出題範囲</a>
+    <a href="#paths">学習パス(20モジュール)</a>
+    <a href="#resources">公式リソース</a>
+    <a href="#related">関連資格</a>
+    <a href="#topics">関連トピック</a>
+    <a href="#external">外部リソース</a>
+    <a href="#notes">2026年の更新情報</a>
+  </nav>
+
+  <section class="block" id="overview">
+    <h2>概要・前提知識</h2>
+    <p>
+      対象者は、Azure SQLサービスおよびオンプレミスSQL Serverで構築された複数ワークロードのデータベースソリューションに関する
+      専門知識を持つDBA。クラウド・オンプレ双方の運用面(管理・可用性・セキュリティ・性能監視/最適化)を担当し、T-SQLを用いた
+      日常運用の自動化スキルが求められる。Azure⇔オンプレの移行戦略評価・実装も担当範囲。
+    </p>
+    <ul>
+      <li>推奨される事前知識: Azure SQL Database、Azure SQL Managed Instance、SQL Server on Azure VM、オンプレミスSQL Server</li>
+      <li>正式な前提資格はないが、SQL ServerのDBA経験とT-SQLの実務知識が前提として期待される</li>
+      <li>参考: <a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-data-fundamentals/" target="_blank" rel="noopener">DP-900(Azure Data Fundamentals)</a>が非公式な事前学習として推奨されることが多い</li>
+    </ul>
+  </section>
+
+  <section class="block" id="logistics">
+    <h2>試験概要</h2>
+    <table class="info-table">
+      <tr><td>試験コード</td><td class="mono">DP-300</td></tr>
+      <tr><td>試験時間</td><td>100分</td></tr>
+      <tr><td>合格ライン</td><td>1000点満点中700点</td></tr>
+      <tr><td>出題形式</td><td>インタラクティブな出題を含む可能性あり</td></tr>
+      <tr><td>受験方法</td><td>Pearson VUE(オンライン監督/テストセンター)</td></tr>
+      <tr><td>試験言語</td><td>英語、中国語(簡体字/繁体字)、日本語、韓国語、フランス語、ドイツ語、ポルトガル語(ブラジル)、イタリア語、スペイン語</td></tr>
+      <tr><td>受験費用</td><td>$165 USD(地域により変動、例: 欧州 約€126、インド 約₹4,865) <span class="tag unconf">非公式値</span></td></tr>
+      <tr><td>更新頻度</td><td>12か月ごと。期限6か月前から無料・オープンブックのオンライン更新評価が可能</td></tr>
+      <tr><td>再受験</td><td>不合格から24時間後に再受験可</td></tr>
+    </table>
+  </section>
+
+  <section class="block" id="skills">
+    <h2>出題範囲(スキル項目・2026-04-24改訂版)</h2>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">1. データプラットフォームリソースの計画と実装</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>Azure SQLソリューションの計画・デプロイ</h4>
+      <ul><li>要件に応じたデータベース製品の推奨、自動デプロイ方式の選択</li><li>Azure Arc対応SQLサービス、Microsoft Fabric内のAzure SQL Databaseのユースケース識別</li><li>テーブルパーティショニング計画、データベースシャーディングの推奨</li></ul>
+      <h4>スケール・性能のためのリソース構成</h4>
+      <ul><li>Azure SQL Database/Managed Instance/VM上SQL Serverのスケール・性能構成</li><li>テーブルパーティショニング、データ圧縮の構成</li></ul>
+      <h4>移行戦略の計画・実装</h4>
+      <ul><li>オンライン/オフライン移行戦略の評価と実装、Azure SQL Managed Instanceのデータベースコピー/移動</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">2. セキュアな環境の実装</span><span class="weight">20–25%</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>認証・認可の構成</h4>
+      <ul><li>Microsoft Entra ID認証の構成、セキュリティプリンシパル、最小権限の原則の適用、T-SQLによる認証/認可管理</li></ul>
+      <h4>保存時/転送時のデータセキュリティ実装</h4>
+      <ul><li>透過的データ暗号化(TDE)、オブジェクトレベル暗号化、ファイアウォールルール、Always Encrypted(VBSエンクレーブ含む)、プライベートリンク</li></ul>
+      <h4>機密データのコンプライアンス統制実装</h4>
+      <ul><li>データ分類戦略、サーバー/DB監査、変更データ追跡、動的データマスキング、Azure SQLのledger機能、行レベルセキュリティ</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">3. データベースリソースの監視・構成・最適化</span><span class="weight">20–25%(最大配点)</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>リソースの活動・性能監視</h4>
+      <ul><li>性能ベースラインの準備、database watcherによる監視、Extended Events</li></ul>
+      <h4>クエリ性能の監視・最適化</h4>
+      <ul><li>Query Storeの構成・監視、セッションブロッキングの特定、DMVによる性能問題特定、実行プランのレビュー、Intelligent Insights</li></ul>
+      <h4>最適な性能のためのソリューション構成</h4>
+      <ul><li>インデックス/統計メンテナンス、DB整合性チェック、自動チューニング、Resource Governor、インテリジェントクエリ処理(IQP)</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">4. タスク自動化の構成と管理</span><span class="weight">15–20%</span></div>
+      <div class="bar"><span style="width:17%"></span></div>
+      <h4>SQL Server Agentジョブの作成・管理</h4>
+      <ul><li>定期メンテナンスジョブのスケジュール管理、アラート/通知構成、トラブルシューティング</li></ul>
+      <h4>デプロイの自動化</h4>
+      <ul><li>ARM/Bicepテンプレート、Azure PowerShell、Azure CLIによる自動デプロイ</li></ul>
+      <h4>Azure上のデータベースタスク管理</h4>
+      <ul><li>Elastic Jobsの作成・構成、自動化によるDBタスク作成、アラート構成</li></ul>
+    </div>
+
+    <div class="domain">
+      <div class="domain-head"><span class="name">5. HA/DR環境の計画と構成</span><span class="weight">20–25%(最大配点)</span></div>
+      <div class="bar"><span style="width:22%"></span></div>
+      <h4>HA/DR戦略の計画</h4>
+      <ul><li>RPO/RTO要件に基づく戦略推奨、ハイブリッド展開でのHA/DR評価、テスト手順の計画</li></ul>
+      <h4>バックアップ・リストアの計画・実施</h4>
+      <ul><li>ネイティブツールによるバックアップ/リストア、ポイントインタイムリストア、長期保持構成、クラウドストレージへのバックアップ</li></ul>
+      <h4>HA/DRの構成</h4>
+      <ul><li>アクティブジオレプリケーション、Always On可用性グループ(Managed Instance/VM)、フェイルオーバーグループ、Always On FCI、ログシッピング</li></ul>
+    </div>
+  </section>
+
+  <section class="block" id="paths">
+    <h2>Microsoft Learn 学習パス(全6パス・20モジュール)</h2>
+    <div class="path-grid">
+      <div class="path-block">
+        <div class="path-title">パス1: データプラットフォームリソース(5モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/prepare-to-maintain-sql-databases-azure/" target="_blank" rel="noopener">Prepare to maintain SQL Server-based databases on Azure</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/deploy-iaas-solutions-with-azure-sql/" target="_blank" rel="noopener">Deploy IaaS solutions with Azure SQL</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/deploy-paas-solutions-with-azure-sql/" target="_blank" rel="noopener">Deploy PaaS solutions with Azure SQL</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/migrate-sql-workloads-azure-sql-databases/" target="_blank" rel="noopener">Migrate to Azure SQL Database</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/migrate-sql-workloads-azure-managed-instances/" target="_blank" rel="noopener">Migrate to Azure SQL Managed Instance</a></li>
+        </ol>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス2: セキュアな環境の実装(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-database-authentication-authorization/" target="_blank" rel="noopener">Configure database authentication and authorization</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/protect-data-transit-rest/" target="_blank" rel="noopener">Protect data in-transit and at rest</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/implement-compliance-controls-sensitive-data/" target="_blank" rel="noopener">Implement compliance controls for sensitive data</a></li>
+        </ol>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス3: 運用リソースの監視・最適化(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/describe-performance-monitoring/" target="_blank" rel="noopener">Describe performance monitoring</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-sql-server-resources-optimal-performance/" target="_blank" rel="noopener">Configure SQL Server resources for optimal performance</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-databases-for-optimal-performance/" target="_blank" rel="noopener">Configure databases for optimal performance</a></li>
+        </ol>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス4: クエリ性能の最適化(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/explore-query-performance-optimization/" target="_blank" rel="noopener">Explore query performance optimization</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/explore-performance-based-design/" target="_blank" rel="noopener">Explore performance-based database design</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/evaluate-performance-improvements/" target="_blank" rel="noopener">Evaluate performance improvements</a></li>
+        </ol>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス5: タスク自動化(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/configure-automatic-deployment-azure-sql-database/" target="_blank" rel="noopener">Automate database deployment</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/schedule-tasks-using-sql-server-agent/" target="_blank" rel="noopener">Create and manage SQL Agent jobs</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/manage-azure-paas-resources-using-automated-methods/" target="_blank" rel="noopener">Manage Azure PaaS tasks using automation</a></li>
+        </ol>
+      </div>
+      <div class="path-block">
+        <div class="path-title">パス6: HA/DR環境の計画・実装(3モジュール)</div>
+        <ol>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/describe-high-availability-disaster-recovery-strategies/" target="_blank" rel="noopener">Describe HA/DR strategies</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/explore-iaas-paas-platform-tools-for-high-availability-disaster-recovery/" target="_blank" rel="noopener">Explore IaaS and PaaS tools for HA/DR</a></li>
+          <li><a href="https://learn.microsoft.com/en-us/training/modules/backup-restore-databases/" target="_blank" rel="noopener">Back up and restore databases</a></li>
+        </ol>
+      </div>
+    </div>
+    <p style="font-size:13.5px;margin-top:14px;">
+      講座: <a href="https://learn.microsoft.com/en-us/training/courses/dp-300t00" target="_blank" rel="noopener">DP-300T00-A「Implement scalable database solutions using Azure SQL」</a>(4日間・自己学習換算96時間)
+    </p>
+  </section>
+
+  <section class="block" id="resources">
+    <h2>公式リソース</h2>
+    <ul class="resource-list">
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/credentials/certifications/azure-database-administrator-associate/" target="_blank" rel="noopener">認定資格公式ページ</a></span><span class="desc">概要・受験リンク</span></li>
+      <li><span class="label"><a href="https://aka.ms/dp300-StudyGuide" target="_blank" rel="noopener">公式スタディガイド</a></span><span class="desc">出題範囲の詳細・変更履歴</span></li>
+      <li><span class="label">練習アセスメント</span><span class="desc">認定資格公式ページ内から利用可能</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/shows/exam-readiness-zone/preparing-for-dp-300-plan-and-implement-data-platform-resources-1-of-5" target="_blank" rel="noopener">試験対策ビデオ(1/5)</a></span><span class="desc">Exam Readiness Zone</span></li>
+      <li><span class="label"><a href="https://learn.microsoft.com/en-us/shows/exam-readiness-zone/preparing-for-dp-300-plan-and-configure-a-high-availability-and-disaster-recovery-segment-5-of-5" target="_blank" rel="noopener">試験対策ビデオ(5/5・HA/DR編)</a></span><span class="desc">同上</span></li>
+      <li><span class="label"><a href="https://aka.ms/examdemo" target="_blank" rel="noopener">試験サンドボックス</a></span><span class="desc">出題形式の事前体験</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="related">
+    <h2>関連資格</h2>
+    <div class="related-grid">
+      <a class="related-card" href="./04-az-104.html"><span class="code">AZ-104</span>Azure Administrator Associate</a>
+      <span class="related-card" style="opacity:.7"><span class="code">DP-900</span>Azure Data Fundamentals(非公式な推奨事前学習)</span>
+      <span class="related-card" style="opacity:.7"><span class="code">DP-700</span>Fabric Data Engineer Associate(Tier 2候補・旧DP-203後継)</span>
+    </div>
+  </section>
+
+  <section class="block" id="topics">
+    <h2>関連トピック</h2>
+    <div class="topic-grid">
+      <div class="topic-card"><div class="t">Azure SQL Database(PaaS)</div><div class="d">単一/エラスティックプールのフルマネージドDB。計画・スケール・移行・セキュリティのほぼ全てで出題対象</div></div>
+      <div class="topic-card"><div class="t">Azure SQL Managed Instance</div><div class="d">SQL Server互換性の高いPaaS。移行シナリオとAlways On可用性グループ、Entra ID認証で重点的に出題</div></div>
+      <div class="topic-card"><div class="t">SQL Server on Azure VM(IaaS)</div><div class="d">ハイブリッドDBAとしてのスコープを反映。VMサイジング・ストレージ・パッチ適用が明示的な出題対象</div></div>
+      <div class="topic-card"><div class="t">HA/DR全般</div><div class="d">Always On可用性グループ・フェイルオーバークラスター・ログシッピング・ジオレプリケーションが単独ドメイン(20–25%)</div></div>
+      <div class="topic-card"><div class="t">Microsoft Purview</div><div class="d">出題範囲に直接名指しはないが、データ分類・監査・行レベルセキュリティ等のコンプライアンス統制と概念的に重なる</div></div>
+      <div class="topic-card"><div class="t">T-SQL</div><div class="d">対象者プロフィールで明示される必須スキル。認証/認可管理やバックアップ/リストアのサブスキルとしても登場</div></div>
+    </div>
+  </section>
+
+  <section class="block" id="external">
+    <h2>外部の学習リソース(非公式・参考)</h2>
+    <ul class="resource-list">
+      <li><span class="label">MSSQLTips「DP-300 Study Guide」</span><span class="desc">試験範囲に沿った学習ガイド記事</span></li>
+      <li><span class="label">Microsoft Press「Exam Ref DP-300」</span><span class="desc">公式教材シリーズの書籍</span></li>
+      <li><span class="label">Coursera「Exam Prep DP-300」</span><span class="desc">オンライン対策コース</span></li>
+    </ul>
+  </section>
+
+  <section class="block" id="notes">
+    <h2>2026年の更新情報</h2>
+    <div class="callout">
+      <b>Microsoft Fabric・Azure Arcの統合が明示的に追加。</b>
+      2026年4月24日改訂版では、「Microsoft Fabric内のAzure SQL Databaseのユースケース識別」「Azure Arc対応SQLサービスのユースケース識別」
+      が新規に出題項目として明記された。また、比較的新しいGA機能である「database watcherによる監視」「Always Encrypted with VBS
+      enclaves」「Azure SQLのledger機能」も出題範囲に含まれている。
+    </div>
+  </section>
+
+  <footer>
+    <p>
+      本ページはMicrosoft Learn公式認定資格ページ(learn.microsoft.com/credentials/certifications/azure-database-administrator-associate)
+      および公式スタディガイド(aka.ms/dp300-StudyGuide)を一次情報として2026年7月14日時点で作成。受験費用の一部通貨換算値は
+      第三者情報源に基づく参考情報。
+    </p>
+  </footer>
+</div>
+</body>
+</html>
